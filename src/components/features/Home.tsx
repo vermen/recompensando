@@ -4,6 +4,7 @@ import { useFamilyView } from '@/hooks/useFamilyView'
 import { Button } from '@/components/ui/button'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
 import { MemberCard } from '@/components/features/MemberCard.tsx'
+import { PointsReport } from '@/components/features/PointsReport.tsx'
 
 function FamilyHouseIcon({ className }: { className?: string }) {
   return (
@@ -86,6 +87,12 @@ export function Home() {
         selectedActionId={view.selectedActionId}
         onSelectAction={view.selectAction}
         onAssign={view.assignAction}
+        onClose={view.closePanel}
+      />
+
+      <PointsReport
+        member={selectedMember}
+        open={view.activePanel === 'report'}
         onClose={view.closePanel}
       />
     </main>

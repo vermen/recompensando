@@ -1,0 +1,137 @@
+import { Award, CalendarDays, ChevronDown, Layers, Star, Trophy } from 'lucide-react'
+import { pointsHistory, reward } from '@/data/family'
+import type { Member } from '@/types/family'
+import { ActionIcon } from '@/components/ui/action-icon.tsx'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Progress } from '@/components/ui/progress'
+
+type PointsReportProps = {
+  member: Member | null
+  open: boolean
+  onClose: () => void
+}
+
+export function PointsReport({ member, open, onClose }: PointsReportProps) {
+  const points = member?.points ?? 0
+  const progress = Math.min(Math.round((points / reward.cost) * 100), 100)
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[94vh] max-w-5xl overflow-y-auto rounded-[28px] border-2 border-gold/70 bg-[radial-gradient(circle_at_80%_10%,#1c3b4f,#0d1726_50%,#0a101b)] p-5 text-cream shadow-[0_0_60px_rgba(212,175,55,0.2)] sm:p-6">
+        <div className="flex items-center gap-4 pr-10">
+          <Award className="size-12 shrink-0 text-gold" />
+          <div>
+            <DialogTitle className="text-3xl font-extrabold text-white sm:text-4xl">
+              Mis Puntos
+            </DialogTitle>
+            <DialogDescription className="sr-only">Resumen de puntos y recompensas</DialogDescription>
+          </div>
+          <Trophy className="ml-auto hidden size-16 text-gold drop-shadow-[0_0_18px_rgba(212,175,55,0.5)] sm:block" />
+        </div>
+
+        {member && (
+          <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-white/15 pb-4">
+            <img
+              src={member.avatar}
+              alt={member.name}
+              className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-28"
+            />
+            <div className="min-w-0">
+              <p className="text-3xl font-extrabold text-white sm:text-5xl">{member.name}</p>
+              <p className="text-lg text-white/60 sm:text-2xl">{member.role}</p>
+            </div>
+            <div className="ml-auto text-right sm:border-l sm:border-white/20 sm:pl-6">
+              <span className="block text-sm text-white/70 sm:text-base">Puntos actuales</span>
+              <span className="mt-1 inline-flex items-center gap-2 rounded-full border-2 border-gold bg-black/40 px-5 py-2 text-2xl font-extrabold text-gold sm:text-3xl">
+                <Star className="size-6 fill-gold sm:size-7" />
+                {points.toLocaleString('es-ES')} pts
+              </span>
+            </div>
+          </div>
+        )}
+
+        <section className="mt-4 rounded-2xl border-2 border-gold/50 bg-[#122a3d]/70 p-4">
+          <h3 className="text-lg font-semibold text-white sm:text-xl">Próxima recompensa</h3>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-gold/70 bg-black/40 shadow-[0_0_20px_rgba(212,175,55,0.3)]">
+              <ActionIcon name={reward.icon} className="size-8 text-gold" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xl font-bold text-white sm:text-2xl">{reward.name}</p>
+              <p className="mt-1 flex items-center gap-1 text-gold sm:text-lg">
+                <Star className="size-5 fill-gold" />
+                {reward.cost.toLocaleString('es-ES')} pts
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <Progress
+              value={progress}
+              className="h-4 flex-1 !bg-[#2a2f38] [&>div]:bg-gradient-to-r [&>div]:from-[#f5c542] [&>div]:to-gold"
+            />
+            <span className="whitespace-nowrap text-sm text-white sm:text-base">
+              {points.toLocaleString('es-ES')} / {reward.cost.toLocaleString('es-ES')} pts
+            </span>
+          </div>
+        </section>
+
+        <section className="mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
+              <Layers className="size-6 text-gold" />
+              Historial de puntos
+            </h3>
+            <Button
+              variant="outline"
+              className="rounded-full border-white/40 bg-transparent text-sm text-white hover:bg-white/10"
+            >
+              Este mes
+              <ChevronDown className="size-4" />
+            </Button>
+          </div>
+
+          <div className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/15 bg-black/25">
+            {pointsHistory.map((entry) => (
+              <div key={`${entry.action}-${entry.date}`} className="flex items-center gap-3 p-2 sm:gap-4 sm:p-3">
+                <ActionIcon name={entry.icon} className="size-6 shrink-0 text-gold sm:size-7" />
+                <span className="min-w-0 flex-1 truncate text-sm text-white sm:text-base">
+                  {entry.action}
+                </span>
+                <span className="hidden items-center gap-1 whitespace-nowrap text-xs text-white/60 sm:flex sm:text-sm">
+                  <CalendarDays className="size-4" />
+                  {entry.date}
+                </span>
+                <span className="whitespace-nowrap rounded-full border border-emerald-500/50 bg-emerald-900/40 px-3 py-1 text-sm font-bold text-emerald-300">
+                  +{entry.points} pts
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
+            <Star className="size-10 fill-gold text-gold" />
+            <div>
+              <p className="text-sm text-white/70 sm:text-base">Total del mes</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">+270 pts</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
+            <CalendarDays className="size-10 text-gold" />
+            <div>
+              <p className="text-sm text-white/70 sm:text-base">Total acumulado</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">820 pts</p>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
