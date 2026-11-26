@@ -2,6 +2,8 @@ import type { GoodAction, Member, PointsEntry, Reward } from '@/types/family'
 
 export const familyPoints = 750
 
+export const defaultMemberId = 'samuel'
+
 export const members: Member[] = [
   {
     id: 'vermen',
