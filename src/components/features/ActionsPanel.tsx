@@ -1,0 +1,127 @@
+import { Check, CirclePlus, Star } from 'lucide-react'
+import { goodActions } from '@/data/family'
+import { cn } from '@/lib/utils'
+import type { Member } from '@/types/family'
+import { ActionIcon } from '@/components/ui/action-icon.tsx'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/ui/dialog'
+
+type ActionsPanelProps = {
+  member: Member | null
+  open: boolean
+  selectedActionId: string | null
+  onSelectAction: (id: string) => void
+  onAssign: () => void
+  onClose: () => void
+}
+
+export function ActionsPanel({
+  member,
+  open,
+  selectedActionId,
+  onSelectAction,
+  onAssign,
+  onClose,
+}: ActionsPanelProps) {
+  const selectedAction = goodActions.find((action) => action.id === selectedActionId)
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[92vh] max-w-5xl overflow-y-auto rounded-[28px] border-2 border-gold/70 bg-[radial-gradient(circle_at_75%_20%,#1c3b4f,#0d1726_55%,#0a101b)] p-6 text-cream shadow-[0_0_60px_rgba(212,175,55,0.2)] sm:p-8">
+        <div className="flex items-center gap-4 pr-10">
+          <CirclePlus className="size-12 shrink-0 text-gold" />
+          <div>
+            <DialogTitle className="text-3xl font-extrabold text-white sm:text-4xl">
+              Agregar Puntos
+            </DialogTitle>
+            <DialogDescription className="text-base text-white/60 sm:text-lg">
+              Selecciona la buena acción realizada
+            </DialogDescription>
+          </div>
+        </div>
+
+        {member && (
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-white/15 pb-5">
+            <img
+              src={member.avatar}
+              alt={member.name}
+              className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-32"
+            />
+            <div className="min-w-0">
+              <p className="text-3xl font-extrabold text-white sm:text-5xl">{member.name}</p>
+              <p className="text-lg text-white/60 sm:text-2xl">{member.role}</p>
+            </div>
+            <div className="ml-auto rounded-full border-2 border-gold/80 bg-black/40 px-5 py-3 text-right shadow-[0_0_20px_rgba(212,175,55,0.25)]">
+              <span className="block text-xs text-white/70 sm:text-sm">Puntos actuales</span>
+              <span className="flex items-center justify-end gap-2 text-2xl font-extrabold text-gold sm:text-3xl">
+                <Star className="size-6 fill-gold sm:size-7" />
+                {member.points.toLocaleString('es-ES')} pts
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-2 flex items-center gap-3 text-xl text-white sm:text-2xl">
+          <Check className="size-7 text-gold" />
+          <span>¿Qué buena acción realizó?</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {goodActions.map((action) => {
+            const selected = action.id === selectedActionId
+            return (
+              <button
+                key={action.id}
+                type="button"
+                onClick={() => onSelectAction(action.id)}
+                aria-pressed={selected}
+                className={cn(
+                  'relative flex min-h-24 items-center gap-3 rounded-2xl border-2 border-white/15 bg-[#12243a] p-4 text-left transition-all hover:border-gold/60',
+                  selected && 'border-gold bg-[#17304a] shadow-[0_0_28px_rgba(212,175,55,0.35)]'
+                )}
+              >
+                <ActionIcon name={action.icon} className="size-9 shrink-0 text-gold" />
+                <span className="min-w-0">
+                  <span className="block text-sm leading-tight text-white sm:text-base">
+                    {action.label}
+                  </span>
+                  <span className="mt-1 block text-sm font-bold text-gold">
+                    +{action.points} pts
+                  </span>
+                </span>
+                {selected && (
+                  <span className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-gold text-ink">
+                    <Check className="size-4" />
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-col-reverse gap-3 border-t border-white/15 pt-5 sm:flex-row sm:justify-end">
+          <Button
+            variant="outline"
+            onClick={onClose}
+            className="rounded-full border-white/40 bg-transparent px-8 py-3 text-base text-white hover:bg-white/10"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={onAssign}
+            disabled={!selectedAction}
+            className="rounded-full border border-gold bg-gradient-to-r from-[#f5c542] to-[#d4af37] px-8 py-3 text-base font-extrabold text-ink shadow-[0_0_24px_rgba(212,175,55,0.45)] disabled:opacity-40"
+          >
+            <Star className="size-5 fill-ink" />
+            Asignar {selectedAction ? `+${selectedAction.points}` : ''} pts
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

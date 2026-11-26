@@ -2,6 +2,7 @@ import { Award, ChevronDown } from 'lucide-react'
 import { familyPoints, members } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { Button } from '@/components/ui/button'
+import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
 import { MemberCard } from '@/components/features/MemberCard.tsx'
 
 function FamilyHouseIcon({ className }: { className?: string }) {
@@ -28,6 +29,7 @@ function FamilyHouseIcon({ className }: { className?: string }) {
 
 export function Home() {
   const view = useFamilyView()
+  const selectedMember = members.find((member) => member.id === view.selectedMemberId) ?? null
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
@@ -77,6 +79,15 @@ export function Home() {
           />
         ))}
       </section>
+
+      <ActionsPanel
+        member={selectedMember}
+        open={view.activePanel === 'actions'}
+        selectedActionId={view.selectedActionId}
+        onSelectAction={view.selectAction}
+        onAssign={view.assignAction}
+        onClose={view.closePanel}
+      />
     </main>
   )
 }
