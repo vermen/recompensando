@@ -1,0 +1,95 @@
+import {
+  Dumbbell,
+  Heart,
+  Mountain,
+  PawPrint,
+  Rocket,
+  Sparkles,
+  Sprout,
+  Star,
+  type LucideIcon,
+} from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import type { Member } from '@/types/family'
+
+type MemberCardProps = {
+  member: Member
+  active: boolean
+  onClick: () => void
+}
+
+type CardTheme = {
+  border: string
+  from: string
+  to: string
+  glow: string
+}
+
+const themes: Record<string, CardTheme> = {
+  vermen: { border: '#d4af37', from: '#123354', to: '#0a1727', glow: '#3569a8' },
+  diana: { border: '#c96b76', from: '#4a1f2e', to: '#200f18', glow: '#a13a50' },
+  samuel: { border: '#49a88f', from: '#0e443d', to: '#0a2020', glow: '#2b8e73' },
+  daniel: { border: '#8171bd', from: '#302750', to: '#15122b', glow: '#6a56ad' },
+  mariana: { border: '#ca679a', from: '#4b1f3d', to: '#220f26', glow: '#a83e72' },
+  capi: { border: '#c69248', from: '#4b3519', to: '#241809', glow: '#b07a2c' },
+}
+
+const traitIcons: Record<string, LucideIcon> = {
+  vermen: Mountain,
+  diana: Heart,
+  samuel: Rocket,
+  daniel: Dumbbell,
+  mariana: Sprout,
+  capi: PawPrint,
+}
+
+export function MemberCard({ member, active, onClick }: MemberCardProps) {
+  const theme = themes[member.id] ?? themes.vermen
+  const TraitIcon = traitIcons[member.id] ?? Sparkles
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={`Seleccionar a ${member.name}`}
+      className="group w-full rounded-[22px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+    >
+      <Card
+        className="relative min-h-[260px] overflow-hidden rounded-[22px] border-2 p-0 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-1"
+        style={{ borderColor: theme.border, background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
+      >
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 opacity-40"
+          style={{ background: `linear-gradient(to top, ${theme.glow}, transparent)` }}
+        />
+        <CardContent className="relative flex min-h-[260px] flex-col justify-between p-5 sm:p-6">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <img
+              src={member.avatar}
+              alt={member.name}
+              className="size-28 shrink-0 rounded-full object-cover sm:size-40"
+              style={{ boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)` }}
+            />
+            <div className="min-w-0">
+              <h3 className="truncate text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl">
+                {member.name}
+              </h3>
+              <p className="mt-1 text-lg text-white/60 sm:text-xl">{member.role}</p>
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/35 px-3 py-1 sm:px-4 sm:py-2">
+                <Star className="size-5 fill-gold text-gold sm:size-6" />
+                <span className="text-lg font-bold text-gold sm:text-2xl">
+                  {member.points.toLocaleString('es-ES')} pts
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-3">
+            <TraitIcon className="size-6 shrink-0 text-white/80" />
+            <span className="text-base text-white/90 sm:text-lg">{member.trait}</span>
+          </div>
+        </CardContent>
+      </Card>
+    </button>
+  )
+}

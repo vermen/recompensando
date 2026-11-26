@@ -13,6 +13,12 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+@media (min-width: 1200px) {
+  .family-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 :root {
   --bg: var(--color-ink);
   --surface: var(--color-panel);
