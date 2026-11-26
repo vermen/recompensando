@@ -59,10 +59,30 @@ export function MemberCard({ member, active, onClick }: MemberCardProps) {
         className="relative min-h-[260px] overflow-hidden rounded-[22px] border-2 p-0 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-1"
         style={{ borderColor: theme.border, background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
       >
-        <div
-          className="absolute inset-x-0 bottom-0 h-28 opacity-40"
-          style={{ background: `linear-gradient(to top, ${theme.glow}, transparent)` }}
-        />
+        <svg
+          viewBox="0 0 460 260"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`wave-${member.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={theme.glow} stopOpacity="0.18" />
+              <stop offset="1" stopColor={theme.glow} stopOpacity="0.62" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 198 Q230 162 460 198 L460 260 L0 260 Z"
+            fill={`url(#wave-${member.id})`}
+          />
+          <path
+            d="M0 198 Q230 162 460 198"
+            fill="none"
+            stroke={theme.border}
+            strokeOpacity="0.55"
+            strokeWidth="1.5"
+          />
+        </svg>
         <CardContent className="relative flex min-h-[260px] flex-col justify-between p-5 sm:p-6">
           <div className="flex items-center gap-4 sm:gap-6">
             <img
@@ -84,7 +104,7 @@ export function MemberCard({ member, active, onClick }: MemberCardProps) {
               </div>
             </div>
           </div>
-          <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-3">
+          <div className="relative z-10 mt-auto flex items-center gap-3 pt-6">
             <TraitIcon className="size-6 shrink-0 text-white/80" />
             <span className="text-base text-white/90 sm:text-lg">{member.trait}</span>
           </div>
