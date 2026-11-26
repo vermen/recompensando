@@ -1,26 +1,18 @@
 import type { Member } from '../data/members.ts'
-
-const GOAL = 100
+import { GOAL, progressFor, statusFor } from '../utils/progress.ts'
 
 type ProgressPanelProps = {
   member: Member | null
 }
 
-function statusFor(member: Member): string {
-  return member.points >= GOAL
-    ? 'Recompensa disponible'
-    : `Faltan ${GOAL - member.points} puntos`
-}
-
 export function ProgressPanel({ member }: ProgressPanelProps) {
-  const points = member?.points ?? 0
-  const progress = Math.min(points, GOAL)
-  const status = member ? statusFor(member) : 'Aún no hay acciones registradas'
+  const progress = progressFor(member)
+  const status = statusFor(member)
 
   return (
     <section className="progress-panel" aria-labelledby="progress-title">
       <h2 id="progress-title">Mi progreso</h2>
-      {member && <p className="progress-panel__points">{points} pts</p>}
+      {member && <p className="progress-panel__points">{member.points} pts</p>}
       <div
         className="progress-panel__track"
         role="progressbar"
