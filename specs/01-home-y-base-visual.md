@@ -1,6 +1,6 @@
 # SPEC 01 — Home y base visual de Familia Ayala
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Dependencias:** Ninguna
 > **Fecha:** 2026-11-26
 > **Objetivo:** Convertir `/` en la portada de Familia Ayala con una cuadrícula de miembros y un panel de progreso, usando `references/guitar.png` únicamente como referencia de disposición.
