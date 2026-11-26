@@ -132,6 +132,7 @@ button {
 
 .progress-panel__fill,
 .member-card__fill {
+  display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--accent);

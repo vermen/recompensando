@@ -63,21 +63,23 @@ Cada paso deja la aplicación ejecutable.
 
 ## Criterios de aceptación
 
-- [ ] `npm run dev` sirve `/` sin errores en consola.
-- [ ] La cabecera muestra "Familia Ayala" y un control "Mi progreso".
-- [ ] Al abrir "Mi progreso" se ven los puntos, una barra hacia 100 y el estado de recompensa.
-- [ ] Sin miembro seleccionado, el panel muestra "Aún no hay acciones registradas".
-- [ ] La home muestra tres miembros con iniciales, nombre, puntos y barra de progreso.
-- [ ] Samuel muestra 75 pts y "Faltan 25 puntos".
-- [ ] Daniel muestra 45 pts y "Faltan 55 puntos".
-- [ ] Mariana muestra 100 pts y "Recompensa disponible".
-- [ ] Al hacer clic en una tarjeta, esa tarjeta queda activa y el panel muestra los puntos de ese miembro.
-- [ ] La paleta es oscura con acento dorado; no aparece el naranja de la referencia.
-- [ ] El grid tiene 1 columna por debajo de 768 px, 2 entre 768 y 1199 px, y 3 desde 1200 px.
-- [ ] No hay scroll horizontal a 375 px de ancho.
-- [ ] `npm run lint` termina con código 0.
-- [ ] `npm run build` termina con código 0.
-- [ ] La captura de Playwright se guarda dentro de `.playwright-mcp/`.
+- [x] `npm run dev` sirve `/` sin errores en consola.
+- [x] La cabecera muestra "Familia Ayala" y un control "Mi progreso".
+- [x] Al abrir "Mi progreso" con un miembro seleccionado se ven los puntos, una barra hacia 100 y el estado de recompensa.
+  - Nota (auditoría): el criterio original omitía la selección previa; sin miembro seleccionado el panel muestra el estado vacío del criterio siguiente.
+- [x] Sin miembro seleccionado, el panel muestra "Aún no hay acciones registradas".
+- [x] La home muestra tres miembros con iniciales, nombre, puntos y barra de progreso.
+  - Nota (auditoría): se añadió `display: block` a `.member-card__fill` en `src/index.css`; el `<span>` inline no pintaba el relleno de la barra.
+- [x] Samuel muestra 75 pts y "Faltan 25 puntos".
+- [x] Daniel muestra 45 pts y "Faltan 55 puntos".
+- [x] Mariana muestra 100 pts y "Recompensa disponible".
+- [x] Al hacer clic en una tarjeta, esa tarjeta queda activa y el panel muestra los puntos de ese miembro.
+- [x] La paleta es oscura con acento dorado; no aparece el naranja de la referencia.
+- [x] El grid tiene 1 columna por debajo de 768 px, 2 entre 768 y 1199 px, y 3 desde 1200 px.
+- [x] No hay scroll horizontal a 375 px de ancho.
+- [x] `npm run lint` termina con código 0.
+- [x] `npm run build` termina con código 0.
+- [x] La captura de Playwright se guarda dentro de `.playwright-mcp/`.
 
 ## Decisiones
 
