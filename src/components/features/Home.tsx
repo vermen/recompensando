@@ -41,12 +41,10 @@ export function Home() {
         <div className="flex items-center gap-4 sm:gap-6">
           <FamilyHouseIcon className="size-16 shrink-0 text-gold drop-shadow-[0_0_12px_rgba(212,175,55,0.4)] sm:size-24" />
           <div>
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
-              <span className="text-white">Familia</span> <span className="text-gold">Ayala</span>
+            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+              Recompensando
             </h1>
-            <p className="mt-2 text-sm text-white/70 sm:text-xl">
-              Puntos • Recompensas • Hábitos • Convivencia
-            </p>
+            <p className="mt-1 text-xl text-gold sm:text-3xl">los chinitos</p>
             <div className="mt-3 h-[3px] w-48 rounded-full bg-gradient-to-r from-gold to-transparent sm:w-80" />
           </div>
         </div>

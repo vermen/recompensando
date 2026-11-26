@@ -96,7 +96,7 @@ Cada paso deja la aplicación ejecutable.
 - [ ] La captura de `/` es visualmente idéntica a `references/plantilla-familayala.png`: composición, cabecera, seis tarjetas, paleta y tipografía.
 - [ ] La captura del panel «Agregar Puntos» es visualmente idéntica a `references/lista-buenas-acciones.png`.
 - [ ] La captura del panel «Mis Puntos» es visualmente idéntica a `references/detalle-familiar-familayala.png`.
-- [ ] La cabecera muestra «Familia Ayala», el icono de casa, el subtítulo «Puntos • Recompensas • Hábitos • Convivencia» y el control «Mis Puntos» con medalla, 750 pts y chevron.
+- [ ] La cabecera muestra «Recompensando», debajo «los chinitos», el icono de casa y el control «Mis Puntos» con medalla, 750 pts y chevron.
 - [ ] La grilla muestra seis tarjetas con foto y los nombres Vermen, Diana, Samuel, Daniel, Mariana y Capi.
 - [ ] Los puntos visibles son 1.250, 1.180, 820, 690, 720 y 340 respectivamente.
 - [ ] Las etiquetas de rasgo son «Líder del hogar», «Corazón del hogar», «Disciplina y esfuerzo», «Constancia y ayuda», «Orden y colaboración» y «Alegría y compañía».
