@@ -1,0 +1,11 @@
+# Configuración del workflow de specs
+
+# AutoCreateBranch — controla si /spec-impl crea la rama automáticamente.
+#   true  (por defecto) → crea y cambia a spec-NN-slug sin preguntar
+#   false               → pide confirmación [y/N] antes de crearla
+AutoCreateBranch: true
+
+# AutoCommitSteps — controla si /spec-impl hace commit de cada paso.
+#   false (por defecto) → nunca hace commits; decidirlos es responsabilidad del usuario
+#   true                → commit por paso con mensaje spec-NN-step-MM
+AutoCommitSteps: false

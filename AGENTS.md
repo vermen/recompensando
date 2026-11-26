@@ -18,18 +18,13 @@ React 19 + Vite 8 + TypeScript 6 SPA. No backend, no router, no test framework.
 
 ## Spec-driven workflow
 
-- `.agents/skills/spec` and `.agents/skills/spec-impl` are discovered by OpenCode but hidden from auto-list (`disable-model-invocation: true`). Load them explicitly with the `skill` tool using IDs `spec` / `spec-impl`, or mention `@spec` / `@spec-impl`. They are vendored from `Klerith/fernando-skills` per `skills-lock.json`; update from source rather than hand-editing.
+- Use `/spec` to write specs and `/spec-impl` to implement them. Both are skills in `.agents/skills/`, hidden from auto-discovery by `disable-model-invocation: true`; load them with the `skill` tool using IDs `spec` / `spec-impl`, or mention `@spec` / `@spec-impl`. They are vendored from `Klerith/fernando-skills` per `skills-lock.json`; update from source rather than hand-editing.
 - Their inline shell context blocks (`date +%F`, `ls specs/`) and `$ARGUMENTS` are Claude Code syntax that OpenCode does not expand. Obtain the date, the `specs/` listing and the feature description yourself before following the phases.
-- Specs live at `specs/NN-slug.md`. `specs/.spec-config.yml` (created on first `/spec` if absent) controls `AutoCreateBranch` (default `true`) and `AutoCommitSteps` (default `false`). `/spec` saves only `Draft`; `/spec-impl` refuses any state that does not mean approved.
-- This directory has no `.git`. `/spec-impl` relies on `git status`, branches and commits — initialize git before using it.
-
-/spec usaremos para estabilidad para crear las especificaciones,  
-
-/spec-impl usaremos esta skill para hacer las implementaciones. 
-
-@spec-verifier usaremos este agente para verificar, corregir y marcar los criterios de aceptación de un spec. 
+- Specs live at `specs/NN-slug.md`. `specs/.spec-config.yml` controls `AutoCreateBranch` (default `true`) and `AutoCommitSteps` (default `false`). `/spec` saves only `Borrador`/`Draft`; `/spec-impl` refuses any state that does not mean approved and creates branch `spec-NN-slug`.
+- Use `@spec-verifier <spec-path>` to audit acceptance criteria against code and mockups. It is a subagent at `.opencode/agents/spec-verifier.md`; it gathers evidence and never commits.
+- The repo is a Git repository on `main`. `/spec-impl` requires a clean working tree, so commit the spec after changing its state to approved and before running it.
 
 ## MCPs
 
-- **Playwright**: every screenshot, snapshot, console log and trace must land in `.playwright-mcp/` (already enforced via `--output-dir` in `opencode.json`; the folder is gitignored). Do not write Playwright artifacts elsewhere.
+- **Playwright**: every screenshot, snapshot, console log and trace must land in `.playwright-mcp/`. Enforced by `--output-dir .playwright-mcp` in the global `~/.config/opencode/opencode.jsonc`; the folder is gitignored. Do not write Playwright artifacts elsewhere.
 - **Context7**: use it to keep framework documentation current instead of relying on training data.
