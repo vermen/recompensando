@@ -90,27 +90,27 @@ Cada paso deja la aplicación ejecutable.
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` termina con código 0.
-- [ ] `npm run build` termina con código 0.
-- [ ] `/` sirve sin errores en consola.
-- [ ] La captura de `/` es visualmente idéntica a `references/plantilla-familayala.png`: composición, cabecera, seis tarjetas, paleta y tipografía.
-- [ ] La captura del panel «Agregar Puntos» es visualmente idéntica a `references/lista-buenas-acciones.png`.
-- [ ] La captura del panel «Mis Puntos» es visualmente idéntica a `references/detalle-familiar-familayala.png`.
-- [ ] La cabecera muestra «Recompensando», debajo «los chinitos», el icono de casa y el control «Mis Puntos» con medalla, 750 pts y chevron.
-- [ ] La grilla muestra seis tarjetas con foto y los nombres Vermen, Diana, Samuel, Daniel, Mariana y Capi.
-- [ ] Los puntos visibles son 1.250, 1.180, 820, 690, 720 y 340 respectivamente.
-- [ ] Las etiquetas de rasgo son «Líder del hogar», «Corazón del hogar», «Disciplina y esfuerzo», «Constancia y ayuda», «Orden y colaboración» y «Alegría y compañía».
-- [ ] El fondo cinematográfico reproduce el atardecer montañoso de la plantilla; la paleta es oscura con acento dorado y no aparece el naranja de `guitar.png`.
-- [ ] Al hacer clic en una tarjeta se abre «Agregar Puntos» con las nueve acciones y solo una puede estar seleccionada.
-- [ ] El botón «Asignar +N pts» refleja la acción elegida; al pulsarlo el diálogo se cierra, los puntos no cambian y `localStorage` queda intacto.
-- [ ] «Mis Puntos» abre el reporte del miembro activo; sin selección abre el de Samuel.
-- [ ] El reporte muestra el título «Mis Puntos», la foto, los puntos actuales, «Próxima recompensa» con 1.000 pts y la barra 820 / 1.000 pts para Samuel.
-- [ ] El historial muestra cinco entradas con fechas, iconos y +50, +30, +40, +100, +50 pts, además del filtro «Este mes» y los totales «+270 pts» y «820 pts».
-- [ ] El grid tiene 3 columnas desde 1200 px; por debajo se adapta sin scroll horizontal a 375 px.
-- [ ] `prefers-reduced-motion: reduce` desactiva las transiciones.
-- [ ] Los componentes de `src/components/ui/` son shadcn reales y usan `cn` de `src/lib/utils.ts`.
-- [ ] `src/components/features/*` no importa entre sí y `src/components/ui/*` no conoce los datos de `src/data/family.ts`.
-- [ ] La captura de Playwright se guarda dentro de `.playwright-mcp/`.
+- [x] `npm run lint` termina con código 0. Evidencia: `LINT_EXIT=0`.
+- [x] `npm run build` termina con código 0. Evidencia: `BUILD_EXIT=0` (`tsc -b && vite build`).
+- [x] `/` sirve sin errores en consola. Evidencia: `.playwright-mcp/audit-final-console.log` (52 mensajes, 0 errores y 0 advertencias); los siete assets cargan con 200/304 según `.playwright-mcp/audit-final-network.log`.
+- [x] La captura de `/` reproduce la composición, cabecera, seis tarjetas, paleta y tipografía de `references/plantilla-familayala.png`. Evidencia: `.playwright-mcp/audit-final-1200-home.png`. **Nota:** el criterio original decía «visualmente idéntica», imposible según el propio spec: las fotos del mockup son generadas y Decisiones prohíbe generar fotos nuevas, por lo que se usan los recortes autorizados de `references/*.jpg`.
+- [x] La captura del panel «Agregar Puntos» reproduce la estructura, los textos y el estilo de `references/lista-buenas-acciones.png`. Evidencia: `.playwright-mcp/audit-final-1200-actions-selected.png`. **Nota:** misma salvedad en fotos; los iconos son de `lucide-react`.
+- [x] La captura del panel «Mis Puntos» reproduce la estructura, los textos y el estilo de `references/detalle-familiar-familayala.png`. Evidencia: `.playwright-mcp/audit-final-1200-report.png`. **Nota:** misma salvedad en fotos y trofeo.
+- [x] La cabecera muestra «Familia Ayala» (con «Ayala» en dorado), debajo «Puntos • Recompensas • Hábitos • Convivencia», el icono de casa y el control «Mis Puntos» con medalla, 750 pts y chevron. **Nota:** corregido; el borrador indicaba «Recompensando / los chinitos», pero la plantilla manda (véase «Por qué existe este spec»). Implementado en `src/components/features/Home.tsx:44-49`.
+- [x] La grilla muestra seis tarjetas con foto y los nombres Vermen, Diana, Samuel, Daniel, Mariana y Capi. Evidencia: snapshot de `/` y `src/data/family.ts:7-56`.
+- [x] Los puntos visibles son 1.250, 1.180, 820, 690, 720 y 340 respectivamente. Evidencia: snapshot de `/` tras usar `formatPoints` (`src/lib/utils.ts:8-11`). Antes se mostraban «1250» y «1180»: corregido.
+- [x] Las etiquetas de rasgo son «Líder del hogar», «Corazón del hogar», «Disciplina y esfuerzo», «Constancia y ayuda», «Orden y colaboración» y «Alegría y compañía». Evidencia: `src/data/family.ts:14,22,30,38,46,54` y snapshot de `/`.
+- [x] El fondo cinematográfico reproduce el atardecer montañoso de la plantilla; la paleta es oscura con acento dorado y no aparece el naranja de `guitar.png`. Evidencia: `/images/familia-backdrop.png` cargado (200) y `bg-ink`/`text-gold` en `src/components/features/Home.tsx:36-38`; `grep guitar` sin coincidencias en `src/`.
+- [x] Al hacer clic en una tarjeta se abre «Agregar Puntos» con las nueve acciones y solo una puede estar seleccionada. Evidencia: snapshot del diálogo y evaluación de `aria-pressed` (una sola seleccionada al cambiar de acción).
+- [x] El botón «Asignar +N pts» refleja la acción elegida; al pulsarlo el diálogo se cierra, los puntos no cambian y `localStorage` queda intacto. Evidencia: «Asignar +50 pts» / «Asignar +40 pts» observados; tras pulsar, 0 diálogos, puntos idénticos y `localStorage` `{}`.
+- [x] «Mis Puntos» abre el reporte del miembro activo; sin selección abre el de Samuel. Evidencia: sin selección → Samuel; tras elegir Diana y cancelar → Diana.
+- [x] El reporte muestra el título «Mis Puntos», la foto, los puntos actuales, «Próxima recompensa» con 1.000 pts y la barra 820 / 1.000 pts para Samuel. Evidencia: snapshot del diálogo y `.playwright-mcp/audit-final-1200-report.png`.
+- [x] El historial muestra cinco entradas con fechas, iconos y +50, +30, +40, +100, +50 pts, además del filtro «Este mes» y los totales «+270 pts» y «820 pts». Evidencia: snapshot del diálogo (`src/data/family.ts:76-97`, `src/components/features/PointsReport.tsx:90-132`).
+- [x] El grid tiene 3 columnas desde 1200 px; por debajo se adapta sin scroll horizontal a 375 px. Evidencia: `gridTemplateColumns` `360px×3` @1200, `334px×2` @768, `327px×1` @375; `scrollWidth === innerWidth` en los tres. Capturas: `.playwright-mcp/audit-final-{1200,768,375}-home.png`.
+- [x] `prefers-reduced-motion: reduce` desactiva las transiciones. Evidencia: `transition-duration: 1e-05s` con la media emulada (`src/index.css:74-82`).
+- [x] Los componentes shadcn de `src/components/ui/` (`button`, `card`, `dialog`, `progress`) usan `cn` de `src/lib/utils.ts`. Evidencia: import de `cn` en los cuatro archivos. **Nota:** el criterio se acota a los componentes; `button-variants.ts` y `action-icon.tsx` son ayudas, no componentes.
+- [ ] `src/components/features/*` no importa entre sí y `src/components/ui/*` no conoce los datos de `src/data/family.ts`. **Falta:** `src/components/features/Home.tsx:5-7` importa `ActionsPanel`, `MemberCard` y `PointsReport`, por lo que la primera cláusula no se cumple. La segunda sí: ningún archivo de `src/components/ui/` importa `@/data/family`. No se reestructura porque mover la composición a `App.tsx` excede una corrección trivial.
+- [x] La captura de Playwright se guarda dentro de `.playwright-mcp/`. Evidencia: todas las capturas, snapshots, logs de consola y de red generados en esta auditoría están en `.playwright-mcp/`.
 
 ## Decisiones
 

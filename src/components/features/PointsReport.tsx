@@ -1,5 +1,6 @@
 import { Award, CalendarDays, ChevronDown, Layers, Star, Trophy } from 'lucide-react'
 import { pointsHistory, reward } from '@/data/family'
+import { formatPoints } from '@/lib/utils'
 import type { Member } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Button } from '@/components/ui/button'
@@ -50,7 +51,7 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
               <span className="block text-sm text-white/70 sm:text-base">Puntos actuales</span>
               <span className="mt-1 inline-flex items-center gap-2 rounded-full border-2 border-gold bg-black/40 px-5 py-2 text-2xl font-extrabold text-gold sm:text-3xl">
                 <Star className="size-6 fill-gold sm:size-7" />
-                {points.toLocaleString('es-ES')} pts
+                {formatPoints(points)} pts
               </span>
             </div>
           </div>
@@ -66,7 +67,7 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
               <p className="text-xl font-bold text-white sm:text-2xl">{reward.name}</p>
               <p className="mt-1 flex items-center gap-1 text-gold sm:text-lg">
                 <Star className="size-5 fill-gold" />
-                {reward.cost.toLocaleString('es-ES')} pts
+                {formatPoints(reward.cost)} pts
               </p>
             </div>
           </div>
@@ -76,7 +77,7 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
               className="h-4 flex-1 !bg-[#2a2f38] [&>div]:bg-gradient-to-r [&>div]:from-[#f5c542] [&>div]:to-gold"
             />
             <span className="whitespace-nowrap text-sm text-white sm:text-base">
-              {points.toLocaleString('es-ES')} / {reward.cost.toLocaleString('es-ES')} pts
+              {formatPoints(points)} / {formatPoints(reward.cost)} pts
             </span>
           </div>
         </section>

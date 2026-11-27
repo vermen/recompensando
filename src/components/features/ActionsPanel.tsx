@@ -1,6 +1,6 @@
 import { Check, CirclePlus, Star } from 'lucide-react'
 import { goodActions } from '@/data/family'
-import { cn } from '@/lib/utils'
+import { cn, formatPoints } from '@/lib/utils'
 import type { Member } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Button } from '@/components/ui/button'
@@ -60,7 +60,7 @@ export function ActionsPanel({
               <span className="block text-xs text-white/70 sm:text-sm">Puntos actuales</span>
               <span className="flex items-center justify-end gap-2 text-2xl font-extrabold text-gold sm:text-3xl">
                 <Star className="size-6 fill-gold sm:size-7" />
-                {member.points.toLocaleString('es-ES')} pts
+                {formatPoints(member.points)} pts
               </span>
             </div>
           </div>

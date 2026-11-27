@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
+import { formatPoints } from '@/lib/utils'
 import type { Member } from '@/types/family'
 
 type MemberCardProps = {
@@ -84,22 +85,22 @@ export function MemberCard({ member, active, onClick }: MemberCardProps) {
           />
         </svg>
         <CardContent className="relative flex min-h-[260px] flex-col justify-between p-5 sm:p-6">
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-4">
             <img
               src={member.avatar}
               alt={member.name}
-              className="size-28 shrink-0 rounded-full object-cover sm:size-40"
+              className="size-28 shrink-0 rounded-full object-cover sm:size-32"
               style={{ boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)` }}
             />
             <div className="min-w-0">
-              <h3 className="truncate text-3xl font-extrabold leading-none tracking-tight text-white sm:text-4xl">
+              <h3 className="text-3xl font-extrabold leading-none tracking-tight text-white">
                 {member.name}
               </h3>
               <p className="mt-1 text-lg text-white/60 sm:text-xl">{member.role}</p>
               <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/35 px-3 py-1 sm:px-4 sm:py-2">
                 <Star className="size-5 fill-gold text-gold sm:size-6" />
-                <span className="text-lg font-bold text-gold sm:text-2xl">
-                  {member.points.toLocaleString('es-ES')} pts
+                <span className="whitespace-nowrap text-lg font-bold text-gold sm:text-2xl">
+                  {formatPoints(member.points)} pts
                 </span>
               </div>
             </div>
