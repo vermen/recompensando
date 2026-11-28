@@ -1,44 +1,58 @@
-# SPEC 03 — Página de inicio de sesión de Familia Ayala
+# SPEC 03 — Página de inicio de sesión (plantilla cinematográfica)
 
 > **Estado:** Approved
 > **Dependencias:** SPEC 02
 > **Fecha:** 2026-11-28
-> **Objetivo:** Crear `/login.html` como página de inicio de sesión con la
-> disposición de dos columnas de `references/login.dc.html`, identidad visual
-> de Familia Ayala, campos email y contraseña, validación HTML básica y
-> navegación inmediata a `/`.
+> **Objetivo:** Convertir `/login.html` en una réplica visual de
+> `references/plantilla-login.png`: panel izquierdo cinematográfico de
+> Familia Ayala y panel derecho con tarjeta de acceso, conservando solo
+> correo y contraseña, la validación HTML y la navegación a `/?login=ok`.
 
 ## Por qué existe este spec
 
-`references/login.dc.html` aporta solo la disposición: panel de marca a la
-izquierda y formulario centrado a la derecha. No se copian sus colores claros,
-sus tipografías Fredoka/Nunito ni el selector de rol. La identidad oscura y
-dorada del SPEC 02 manda. La autenticación real queda para un spec posterior
-con Supabase.
+Corrección de referencia del 2026-11-28. Se descarta
+`references/login.dc.html` (interfaz coral de guardería) porque no era la
+plantilla pretendida. La referencia correcta es
+`references/plantilla-login.png`, coherente con la identidad oscura y dorada
+del SPEC 02. La autenticación real queda para un spec posterior con
+Supabase.
 
 ## Alcance
 
 **Incluye:**
 
-- Segundo entry `login.html` con `src/login.tsx`: Vite multipágina, sin router.
-- `src/components/ui/input.tsx` generado por shadcn, usando `cn`.
-- `src/components/features/Login.tsx`: dos columnas, panel izquierdo con el
-  copy acordado, campos EMAIL y CONTRASEÑA, dos enlaces visuales y botón
-  «Iniciar sesión». Sin selector de rol.
-- Validación HTML nativa (`required`, `type="email"`). Envío válido →
-  navegación inmediata a `/?login=ok`.
-- `Home.tsx` lee el query param `login=ok` y muestra «Sesión iniciada (demo)».
-- Diseño responsive: paneles apilados por debajo de 768 px, sin scroll
-  horizontal; `prefers-reduced-motion`.
+- Panel izquierdo: fondo cinematográfico, icono de casa dorado con familia,
+  título «Familia Ayala» con «Ayala» dorado, separador con
+  «RECOMPENSAS EN FAMILIA», eslogan en cursiva «Pequeñas acciones, grandes
+  recompensas, en un hogar que crece en unidad» y tres bloques inferiores:
+  «Motiva buenos hábitos», «Reconoce el esfuerzo» y «Fortalece la
+  convivencia», separados por líneas doradas.
+- Panel derecho: fondo azul marino, divisor vertical dorado y tarjeta
+  redondeada con borde azul/acero y brillo dorado arriba y abajo.
+- Contenido de la tarjeta: «Bienvenido», «Inicia sesión en tu plataforma
+  familiar», línea dorada corta, campo de correo con icono de sobre, campo
+  de contraseña con icono de candado y ojo, fila con casilla «Recordarme» y
+  enlace «¿Olvidaste tu contraseña?», botón dorado «Iniciar Sesión» con
+  icono de acceso y línea de montañas en la base.
+- Fuentes: sans bold para títulos y serif italic para el eslogan, cargadas
+  desde Google Fonts.
+- Diferenciador vertical dorado entre ambos paneles.
+- Dos únicos campos: correo (`type="email"`, `required`) y contraseña
+  (`type="password"`, `required`). Sin selector de rol.
+- Validación HTML nativa y navegación a `/?login=ok` con el banner
+  «Sesión iniciada (demo)» en la home.
+- Diseño responsive apilado por debajo de 768 px, sin scroll horizontal, y
+  `prefers-reduced-motion`.
 - Evidencia de Playwright confinada en `.playwright-mcp/`.
 
 **Fuera de alcance (para specs futuros):**
 
-- Selector «Personal / Familia» del HTML de referencia.
-- Backend, Supabase, credenciales reales y persistencia.
+- Selector «Personal / Familia»: no aparece en la plantilla correcta y
+  sigue excluido por decisión propia.
+- Backend, Supabase, credenciales reales y persistencia del casillero
+  «Recordarme».
 - Recuperación de contraseña y activación de cuenta funcionales.
-- Router, canje de recompensas y cambio de la home como página por defecto.
-- Colores claros, tipografías e iconos de OpenDayCare.
+- Router, canje de recompensas y cambios en la home distintos del banner.
 
 ## Modelo de datos
 
@@ -49,100 +63,94 @@ en `src/components/features/Login.tsx`:
 type LoginState = { email: string; password: string }
 ```
 
-El mensaje de la home no se guarda: viaja en la URL como `?login=ok`. Sin ese
-parámetro, la home se muestra igual que hoy.
+El mensaje de la home viaja en la URL como `?login=ok`. Sin ese parámetro, la
+home se muestra igual que hoy. «Recordarme» es solo visual: no guarda nada.
 
 ## Plan de implementación
 
-1. Crear `login.html` y `src/login.tsx` siguiendo el patrón de
-   `index.html`/`main.tsx`, y registrar ambos entries en `vite.config.ts`
-   mediante `build.rollupOptions.input`. Verificar que `npm run dev` sirve
-   `/login.html` y que `npm run build` genera `dist/login.html` además de
-   `dist/index.html`.
-2. Generar `src/components/ui/input.tsx` con la CLI de shadcn y verificar que
-   importa `cn` de `@/lib/utils`. Verificar `npm run build`.
-3. Crear `src/components/features/Login.tsx` con el esqueleto de dos columnas
-   usando `bg-ink`, `text-gold` y `/images/familia-backdrop.png`. Verificar
-   que `/login.html` carga sin errores en consola.
-4. Completar el panel izquierdo con el icono de casa, el título «El día de
-   cada familia, compartido en un solo lugar.», el subtítulo «Publicá logros,
-   gestioná puntos y manteni a la familia cerca, desde una sola pantalla.» y
-   el pie «Familia Ayala · Puntos • Recompensas • Hábitos • Convivencia».
-5. Completar el panel derecho: título «Iniciar sesión», subtítulo «Ingresá
-   para ver el día de hoy.», etiquetas EMAIL y CONTRASEÑA, los dos inputs,
-   los enlaces «¿Olvidaste tu contraseña?» y «Activá tu cuenta» y el botón
-   «Iniciar sesión». Verificar con snapshot que no aparece selector de rol.
-6. Cablear el formulario: `required` en ambos campos, `type="email"` en el
-   primero y `onSubmit` que navega a `/?login=ok`. Verificar que un email
-   inválido bloquea el envío y que un envío válido navega de inmediato.
-7. Modificar `Home.tsx` para detectar `?login=ok` y mostrar el banner
-   «Sesión iniciada (demo)». Verificar que `/` sin el parámetro no lo muestra.
-8. Ajustar el apilado por debajo de 768 px y conservar
-   `prefers-reduced-motion`. Verificar 375 / 768 / 1200 px sin scroll
-   horizontal.
-9. Ejecutar `npm run lint`, `npm run build` y guardar capturas, snapshots y
-   logs de Playwright en `.playwright-mcp/`.
+1. Sustituir los enlaces de fuentes en `login.html` por Montserrat (títulos)
+   y Playfair Display (eslogan italic). Verificar que `/login.html` carga.
+2. Reescribir los estilos `.login-page` en `src/index.css`: grid 1fr 1fr,
+   fondo oscuro, divisor dorado, panel izquierdo con
+   `/images/familia-backdrop.png` y degradado, panel derecho azul marino,
+   tarjeta con borde azul y glow dorado, y media query <768 px. Verificar
+   que la home no cambia.
+3. Reconstruir el panel izquierdo en `Login.tsx`: icono de casa con familia,
+   título, separador, eslogan cursiva y tres bloques con iconos (estrella,
+   barras, corazón).
+4. Reconstruir el panel derecho: tarjeta, «Bienvenido», subtítulo, línea
+   dorada, dos campos con iconos, «Recordarme», enlace de contraseña, botón
+   dorado y línea de montañas inferior. Sin selector de rol.
+5. Conservar `required`, `type="email"`, `onSubmit` y la navegación a
+   `/?login=ok`. Verificar inválido/ vålido.
+6. Verificar apilado a 375 px, dos columnas a 768 y 1200 px, sin scroll
+   horizontal, y `prefers-reduced-motion`.
+7. Ejecutar `npm run lint`, `npm run build` y guardar evidencia de Playwright
+   en `.playwright-mcp/`.
 
 ## Criterios de aceptación
 
 - [ ] `/login.html` se sirve sin errores en consola.
-- [ ] `npm run build` genera `dist/index.html` y `dist/login.html`.
-- [ ] A 1200 px la pantalla tiene dos columnas: marca a la izquierda,
-      formulario centrado a la derecha.
-- [ ] El panel izquierdo usa los tokens de Familia Ayala (`bg-ink`,
-      `text-gold`) y no contiene el coral `#F2937A` ni las fuentes
-      Fredoka/Nunito de la referencia.
-- [ ] No aparece el selector «Personal / Familia» ni ningún control de rol.
-- [ ] El formulario tiene exactamente dos campos: email (`type="email"`,
-      `required`) y contraseña (`type="password"`, `required`).
-- [ ] Los enlaces «¿Olvidaste tu contraseña?» y «Activá tu cuenta» son
-      visibles y no ejecutan ninguna acción real.
-- [ ] Enviar con un email inválido no navega y muestra la validación nativa.
+- [ ] Montserrat y Playfair Display se solicitan a Google Fonts.
+- [ ] La pantalla se divide en dos columnas con divisor dorado vertical.
+- [ ] El panel izquierdo usa `/images/familia-backdrop.png` con degradado
+      oscuro y muestra el icono de casa dorado con familia.
+- [ ] El título dice «Familia Ayala», con «Ayala» en dorado.
+- [ ] El separador dice «RECOMPENSAS EN FAMILIA» con líneas doradas.
+- [ ] El eslogan dice «Pequeñas acciones, grandes recompensas, en un hogar
+      que crece en unidad» en cursiva, con «unidad» en dorado.
+- [ ] Los tres bloques inferiores dicen «Motiva buenos hábitos», «Reconoce
+      el esfuerzo» y «Fortalece la convivencia», con iconos y separadores
+      dorados.
+- [ ] El panel derecho es azul marino y la tarjeta tiene borde azul/acero y
+      brillo dorado superior e inferior.
+- [ ] La tarjeta muestra «Bienvenido» e «Inicia sesión en tu plataforma
+      familiar».
+- [ ] Hay exactamente dos campos: correo con icono de sobre y contraseña con
+      candado e icono de ojo. Sin selector de rol.
+- [ ] La fila inferior del formulario muestra «Recordarme» y
+      «¿Olvidaste tu contraseña?» en dorado.
+- [ ] El botón dice «Iniciar Sesión», es dorado, lleva icono de acceso y
+      conserva la línea de montañas decorativa bajo él.
+- [ ] Enviar con un correo inválido no navega y muestra la validación nativa.
 - [ ] Enviar con datos válidos navega a `/?login=ok` inmediatamente.
-- [ ] La home muestra «Sesión iniciada (demo)» cuando se abre con
-      `/?login=ok`.
-- [ ] La home abierta como `/` no muestra ese mensaje.
+- [ ] La home muestra «Sesión iniciada (demo)» con `?login=ok` y no lo
+      muestra sin el parámetro.
 - [ ] El formulario no escribe en `localStorage` ni en `sessionStorage`.
 - [ ] Por debajo de 768 px los paneles se apilan y no hay scroll horizontal
       a 375 px.
 - [ ] `prefers-reduced-motion: reduce` anula las transiciones.
-- [ ] `src/components/ui/input.tsx` importa y usa `cn`.
-- [ ] `npm run lint` termina con código 0.
-- [ ] `npm run build` termina con código 0.
-- [ ] Las capturas, snapshots y logs de Playwright están dentro de
-      `.playwright-mcp/`.
+- [ ] `npm run lint` y `npm run build` terminan con código 0.
+- [ ] Las capturas y logs de Playwright están dentro de `.playwright-mcp/`.
 
 ## Decisiones
 
-- **Sí:** segundo entry `login.html`. No hay router y la home queda intacta.
-- **Sí:** el HTML de referencia solo fija la disposición; la identidad visual
-  la dicta el SPEC 02.
-- **Sí:** el copy propuesto para el panel izquierdo, aprobado por el usuario.
-- **Sí:** componente `input` de shadcn, por consistencia con `button`,
-  `card`, `dialog` y `progress`.
-- **Sí:** validación HTML nativa, sin librerías de formularios.
-- **Sí:** navegación inmediata y mensaje en la home vía query param, sin
-  backend ni almacenamiento.
-- **No:** selector de rol, aunque aparece en el HTML de referencia.
-- **No:** colores, tipografías ni iconos de OpenDayCare.
-- **No:** Supabase, credenciales reales ni recuperación/activación
-  funcionales en este spec.
-- **No:** router ni cambio de la home como página inicial.
+- **Sí:** la referencia correcta es `plantilla-login.png`; se descarta
+  `login.dc.html`.
+- **Sí:** reconstruir los elementos como HTML/CSS real, no pegar la imagen
+  completa como fondo.
+- **Sí:** reutilizar `/images/familia-backdrop.png` como fondo del panel
+  izquierdo porque no existe un recorte independiente de la foto familiar.
+- **No:** selector de rol, aunque la referencia descartada lo tuviera.
+- **Sí:** «Recordarme» es solo visual, sin persistencia.
+- **Sí:** conservar validación nativa y navegación a `/?login=ok`.
+- **No:** backend, credenciales reales ni recuperación/activación
+  funcionales.
 
 ## Riesgos
 
 | Riesgo | Mitigación |
 |---|---|
-| Vite genere solo `index.html` | Registrar el segundo input en `rollupOptions` y verificar `dist/`. |
-| El mensaje quede «pegado» en la home | Usar query param, no almacenamiento; al recargar `/` desaparece. |
-| Confusión entre «idéntica» e «identidad FA» | Los criterios separan explícitamente disposición de colores. |
-| La CLI de shadcn sobrescriba estilos | Revisar el diff y conservar los tokens del SPEC 02. |
+| La foto de la plantilla no existe como asset suelto | Reutilizar el backdrop existente y avisar al usuario si quiere el recorte exacto. |
+| Fuentes Google no disponibles sin red | Pilas `system-ui` y `Georgia, serif` como fallback. |
+| Estilos claros de la referencia antigua queden residuales | Revisar que `.login-page` sea la única fuente de estilos del login. |
+| La tarjeta se desborde en móvil | `max-w` y padding reducidos por debajo de 768 px. |
 
 ## Lo que **no** está en este spec
 
 - Autenticación real ni integración con Supabase: va en su propio spec.
-- Selector de rol.
-- Colores claros y tipografías de la referencia.
-- Router, backend, persistencia ni canje de recompensas.
+- Selector de rol ni persistencia de «Recordarme».
+- Backend, router ni canje de recompensas.
+- Modificaciones de la home salvo el banner «Sesión iniciada (demo)».
 
 Cada uno de esos puntos, si se implementa, va en su propio spec.

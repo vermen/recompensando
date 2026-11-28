@@ -81,3 +81,119 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+.login-page {
+  background: #071522;
+  color: #F7F5F0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.login-page .font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.login-page input::placeholder {
+  color: rgba(233, 240, 247, 0.55);
+  opacity: 1;
+}
+
+.login-page__grid {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #071522;
+}
+
+.login-page__brand-panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 32px);
+  padding: 32px 28px 28px;
+  text-align: center;
+  color: #fff;
+  isolation: isolate;
+  border-right: 2px solid rgba(255, 196, 64, 0.85);
+  box-shadow: 6px 0 24px -6px rgba(255, 196, 64, 0.55);
+}
+
+.login-page__brand-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('/images/familia-backdrop.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.login-page__brand-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 20, 32, 0.88) 0%,
+    rgba(7, 20, 32, 0.38) 45%,
+    rgba(7, 20, 32, 0.94) 100%
+  );
+}
+
+.login-page__title {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 62px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.login-page__form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: radial-gradient(circle at 50% 18%, #123049 0%, #071522 65%);
+}
+
+.login-page__card {
+  width: 100%;
+  max-width: 660px;
+  border-radius: 48px;
+  border: 1px solid rgba(126, 184, 222, 0.55);
+  background: linear-gradient(180deg, rgba(13, 39, 61, 0.92), rgba(7, 20, 32, 0.96));
+  box-shadow:
+    0 -12px 30px -14px rgba(255, 196, 64, 0.55),
+    0 16px 36px -18px rgba(255, 196, 64, 0.45),
+    inset 0 1px 0 rgba(255, 196, 64, 0.7);
+  padding: 56px 60px 40px;
+}
+
+@media (max-width: 767px) {
+  .login-page__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page__brand-panel {
+    padding: 32px 20px;
+    border-right: none;
+    border-bottom: 2px solid rgba(255, 196, 64, 0.85);
+  }
+
+  .login-page__form-panel {
+    padding: 32px 20px;
+  }
+
+  .login-page__card {
+    padding: 32px 24px;
+    border-radius: 32px;
+  }
+
+  .login-page__title {
+    font-size: 34px;
+  }
+}

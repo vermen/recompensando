@@ -1,9 +1,50 @@
 import { useState, type FormEvent } from 'react'
+import { Eye, Heart, Lock, LogIn, Mail, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { Input } from '@/components/ui/input'
 
 type LoginState = { email: string; password: string }
+
+function FamilyHouseIcon() {
+  return (
+    <svg
+      width="92"
+      height="92"
+      viewBox="0 0 120 120"
+      fill="none"
+      stroke="#FFC540"
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 56 60 12l48 44" />
+      <path d="M22 52v56h76V52" />
+      <path d="M60 40c-4-7-14-5-14 3 0 7 14 15 14 15s14-8 14-15c0-8-10-10-14-3Z" />
+      <circle cx="38" cy="84" r="5" />
+      <circle cx="52" cy="88" r="5" />
+      <circle cx="68" cy="88" r="5" />
+      <circle cx="82" cy="84" r="5" />
+      <path d="M30 108c1-9 4-14 8-14s7 5 8 14M44 110c1-10 4-16 8-16s7 6 8 16M62 110c1-10 4-16 8-16s7 6 8 16M76 108c1-9 4-14 8-14s7 5 8 14" />
+    </svg>
+  )
+}
+
+function MountainLine() {
+  return (
+    <svg
+      viewBox="0 0 520 70"
+      className="mt-8 h-16 w-full"
+      fill="none"
+      stroke="#FFC540"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <path d="M0 62 90 30l52 20 74-44 70 48 56-26 72 34 106-18" />
+      <path d="M0 68h520" stroke="rgba(126,184,222,.35)" />
+    </svg>
+  )
+}
 
 export function Login() {
   const [values, setValues] = useState<LoginState>({ email: '', password: '' })
@@ -14,104 +55,137 @@ export function Login() {
   }
 
   return (
-    <main className="min-h-screen bg-ink text-cream">
-      <div className="grid min-h-screen grid-cols-1 md:grid-cols-[1.05fr_1fr]">
-        <section className="relative overflow-hidden bg-[url('/images/familia-backdrop.png')] bg-cover bg-top px-6 py-10 sm:px-10 md:px-14 md:py-14">
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/70 to-ink" />
-          <div className="relative flex min-h-[240px] flex-col justify-between gap-10 md:min-h-0">
-            <div className="flex items-center gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-gold/15">
-                <FamilyHouseIcon className="size-7 text-gold" />
+    <main className="login-page">
+      <div className="login-page__grid">
+        <section className="login-page__brand-panel">
+          <div className="relative flex flex-col items-center gap-4">
+            <FamilyHouseIcon />
+            <h1 className="login-page__title text-white">
+              Familia <span className="text-[#FFC540]">Ayala</span>
+            </h1>
+            <div className="flex w-full max-w-[520px] items-center gap-4">
+              <span className="h-px flex-1 bg-[#FFC540]" />
+              <span className="text-[13px] font-semibold tracking-[0.32em] text-[#FFC540]">
+                RECOMPENSAS EN FAMILIA
               </span>
-              <span className="text-lg font-semibold tracking-wide text-gold">
-                Familia Ayala
-              </span>
+              <span className="h-px flex-1 bg-[#FFC540]" />
             </div>
+          </div>
 
-            <div>
-              <h1 className="max-w-xl text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-                El día de cada familia, compartido en un solo lugar.
-              </h1>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-white/80 sm:text-lg">
-                Publicá logros, gestioná puntos y manteni a la familia cerca,
-                desde una sola pantalla.
-              </p>
-            </div>
-
-            <p className="text-sm text-gold/90">
-              Familia Ayala · Puntos • Recompensas • Hábitos • Convivencia
+          <div className="font-serif relative max-w-[560px] text-[clamp(18px,2vw,30px)] italic leading-[1.35] text-white">
+            <p className="m-0">Pequeñas acciones,</p>
+            <p className="m-0">grandes recompensas,</p>
+            <p className="m-0">en un hogar que crece en</p>
+            <p className="m-0 text-[#FFC540]">
+              unidad
+              <svg
+                viewBox="0 0 220 18"
+                className="mt-1 h-3 w-[220px]"
+                fill="none"
+                stroke="#FFC540"
+                strokeWidth="3"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12C60 2 150 2 216 10" />
+              </svg>
             </p>
+          </div>
+
+          <div className="relative grid w-full max-w-[720px] grid-cols-3 gap-3">
+            <div className="flex flex-col items-center gap-2 border-r border-[#FFC540]/70 px-2">
+              <Star className="size-9 text-[#FFC540]" fill="#FFC540" />
+              <span className="text-xs font-semibold leading-tight">
+                Motiva buenos hábitos
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-2 border-r border-[#FFC540]/70 px-2">
+              <svg viewBox="0 0 40 40" className="size-9" fill="#FFC540" aria-hidden="true">
+                <rect x="4" y="24" width="6" height="12" rx="1" />
+                <rect x="14" y="16" width="6" height="20" rx="1" />
+                <rect x="24" y="8" width="6" height="28" rx="1" />
+              </svg>
+              <span className="text-xs font-semibold leading-tight">
+                Reconoce el esfuerzo
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-2 px-2">
+              <Heart className="size-9 text-[#FFC540]" fill="#FFC540" />
+              <span className="text-xs font-semibold leading-tight">
+                Fortalece la convivencia
+              </span>
+            </div>
           </div>
         </section>
 
-        <section className="flex items-center justify-center px-6 py-10 sm:px-10 md:px-14">
-          <div className="w-full max-w-md">
-            <h2 className="text-3xl font-extrabold tracking-tight text-white">
-              Iniciar sesión
-            </h2>
-            <p className="mt-2 text-sm text-white/60">
-              Ingresá para ver el día de hoy.
-            </p>
+        <section className="login-page__form-panel">
+          <div className="login-page__card">
+            <div className="text-center">
+              <h2 className="m-0 text-[clamp(38px,4vw,58px)] font-extrabold leading-tight text-white">
+                Bienvenido
+              </h2>
+              <p className="mt-2 text-[17px] text-[#D7E6F2]">
+                Inicia sesión en tu plataforma familiar
+              </p>
+              <div className="mx-auto mt-5 h-[3px] w-40 rounded-full bg-gradient-to-r from-transparent via-[#FFC540] to-transparent" />
+            </div>
 
             <form className="mt-8" onSubmit={handleSubmit}>
-              <label
-                htmlFor="email"
-                className="text-xs font-bold tracking-wide text-white/60"
-              >
-                EMAIL
-              </label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="tu@email.com"
-                value={values.email}
-                onChange={(event) =>
-                  setValues((current) => ({ ...current, email: event.target.value }))
-                }
-                className="mt-2 border-gold/30 bg-panel text-cream placeholder:text-white/40"
-              />
+              <div className="flex items-center gap-4 rounded-full border border-[#7EB8DE]/60 bg-[#0D2740]/60 px-6 py-4">
+                <Mail className="size-6 shrink-0 text-[#D7E6F2]" />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="Correo electrónico"
+                  value={values.email}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, email: event.target.value }))
+                  }
+                  className="!h-auto !border-0 !bg-transparent !p-0 !text-lg !text-white focus-visible:!ring-0 focus-visible:!ring-offset-0"
+                />
+              </div>
 
-              <label
-                htmlFor="password"
-                className="mt-5 block text-xs font-bold tracking-wide text-white/60"
-              >
-                CONTRASEÑA
-              </label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder="••••••••"
-                value={values.password}
-                onChange={(event) =>
-                  setValues((current) => ({ ...current, password: event.target.value }))
-                }
-                className="mt-2 border-gold/30 bg-panel text-cream placeholder:text-white/40"
-              />
+              <div className="mt-4 flex items-center gap-4 rounded-full border border-[#7EB8DE]/60 bg-[#0D2740]/60 px-6 py-4">
+                <Lock className="size-6 shrink-0 text-[#D7E6F2]" />
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  placeholder="Contraseña"
+                  value={values.password}
+                  onChange={(event) =>
+                    setValues((current) => ({ ...current, password: event.target.value }))
+                  }
+                  className="!h-auto !border-0 !bg-transparent !p-0 !text-lg !text-white focus-visible:!ring-0 focus-visible:!ring-offset-0"
+                />
+                <Eye className="size-6 shrink-0 text-[#D7E6F2]" aria-hidden="true" />
+              </div>
 
-              <div className="mt-3 text-right">
-                <span className="text-sm font-bold text-gold">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-sm text-[#D7E6F2]">
+                  <input type="checkbox" className="size-5 accent-[#FFC540]" />
+                  Recordarme
+                </label>
+                <span className="text-sm font-bold text-[#FFC540]">
                   ¿Olvidaste tu contraseña?
                 </span>
               </div>
 
               <Button
                 type="submit"
-                className="mt-6 w-full rounded-2xl bg-gold font-extrabold text-ink hover:bg-gold/90"
+                className="!mt-8 !h-auto !w-full !rounded-full !bg-[linear-gradient(180deg,#FFD45E,#E8A90C)] !px-6 !py-4 !text-xl !font-extrabold !text-[#0A1A2B] !shadow-[0_10px_28px_-8px_rgba(255,196,64,0.65)] hover:!brightness-105"
               >
-                Iniciar sesión
+                <LogIn className="size-6" />
+                Iniciar Sesión
               </Button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-white/60">
-              ¿Te invitó la familia?{' '}
-              <span className="font-bold text-gold">Activá tu cuenta</span>
-            </p>
+            <MountainLine />
           </div>
         </section>
       </div>
