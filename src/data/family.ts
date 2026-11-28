@@ -38,8 +38,8 @@ export const members: Member[] = [
     trait: 'Constancia y ayuda',
   },
   {
-    id: 'mariana',
-    name: 'Mariana',
+    id: 'marianita',
+    name: 'Marianita',
     role: 'Hija',
     avatar: '/photos/mariana.png',
     points: 720,
