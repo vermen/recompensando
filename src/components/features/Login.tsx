@@ -1,6 +1,13 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
+import { Input } from '@/components/ui/input'
+
+type LoginState = { email: string; password: string }
 
 export function Login() {
+  const [values, setValues] = useState<LoginState>({ email: '', password: '' })
+
   return (
     <main className="min-h-screen bg-ink text-cream">
       <div className="grid min-h-screen grid-cols-1 md:grid-cols-[1.05fr_1fr]">
@@ -34,7 +41,70 @@ export function Login() {
 
         <section className="flex items-center justify-center px-6 py-10 sm:px-10 md:px-14">
           <div className="w-full max-w-md">
-            <div>Iniciar sesión</div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-white">
+              Iniciar sesión
+            </h2>
+            <p className="mt-2 text-sm text-white/60">
+              Ingresá para ver el día de hoy.
+            </p>
+
+            <form className="mt-8">
+              <label
+                htmlFor="email"
+                className="text-xs font-bold tracking-wide text-white/60"
+              >
+                EMAIL
+              </label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="tu@email.com"
+                value={values.email}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, email: event.target.value }))
+                }
+                className="mt-2 border-gold/30 bg-panel text-cream placeholder:text-white/40"
+              />
+
+              <label
+                htmlFor="password"
+                className="mt-5 block text-xs font-bold tracking-wide text-white/60"
+              >
+                CONTRASEÑA
+              </label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={values.password}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, password: event.target.value }))
+                }
+                className="mt-2 border-gold/30 bg-panel text-cream placeholder:text-white/40"
+              />
+
+              <div className="mt-3 text-right">
+                <span className="text-sm font-bold text-gold">
+                  ¿Olvidaste tu contraseña?
+                </span>
+              </div>
+
+              <Button
+                type="submit"
+                className="mt-6 w-full rounded-2xl bg-gold font-extrabold text-ink hover:bg-gold/90"
+              >
+                Iniciar sesión
+              </Button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-white/60">
+              ¿Te invitó la familia?{' '}
+              <span className="font-bold text-gold">Activá tu cuenta</span>
+            </p>
           </div>
         </section>
       </div>
