@@ -33,7 +33,8 @@ Supabase.
   familiar», línea dorada corta, campo de correo con icono de sobre, campo
   de contraseña con icono de candado y ojo, fila con casilla «Recordarme» y
   enlace «¿Olvidaste tu contraseña?», botón dorado «Iniciar Sesión» con
-  icono de acceso y línea de montañas en la base.
+  icono de acceso, el pie «¿Te invitó la guardería? Activá tu cuenta» como
+  texto visual sin destino y línea de montañas en la base.
 - Fuentes: sans bold para títulos y serif italic para el eslogan, cargadas
   desde Google Fonts.
 - Diferenciador vertical dorado entre ambos paneles.
@@ -112,6 +113,8 @@ home se muestra igual que hoy. «Recordarme» es solo visual: no guarda nada.
       «¿Olvidaste tu contraseña?» en dorado.
 - [ ] El botón dice «Iniciar Sesión», es dorado, lleva icono de acceso y
       conserva la línea de montañas decorativa bajo él.
+- [ ] Bajo el botón aparece «¿Te invitó la guardería? Activá tu cuenta» con
+      «Activá tu cuenta» en dorado y negrita, sin `href` navegable.
 - [ ] Enviar con un correo inválido no navega y muestra la validación nativa.
 - [ ] Enviar con datos válidos navega a `/?login=ok` inmediatamente.
 - [ ] La home muestra «Sesión iniciada (demo)» con `?login=ok` y no lo
@@ -134,6 +137,8 @@ home se muestra igual que hoy. «Recordarme» es solo visual: no guarda nada.
 - **No:** selector de rol, aunque la referencia descartada lo tuviera.
 - **Sí:** «Recordarme» es solo visual, sin persistencia.
 - **Sí:** conservar validación nativa y navegación a `/?login=ok`.
+- **Sí:** mostrar «¿Te invitó la guardería? Activá tu cuenta» como texto
+  visual, sin destino, hasta que exista una página de activación.
 - **No:** backend, credenciales reales ni recuperación/activación
   funcionales.
 

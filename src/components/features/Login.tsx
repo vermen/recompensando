@@ -61,7 +61,7 @@ export function Login() {
           <div className="relative flex flex-col items-center gap-4">
             <FamilyHouseIcon />
             <h1 className="login-page__title text-white">
-              Familia <span className="text-[#FFC540]">Ayala</span>
+              Familia <span className="text-[#FFC540]">Ayala Duran</span>
             </h1>
             <div className="flex w-full max-w-[520px] items-center gap-4">
               <span className="h-px flex-1 bg-[#FFC540]" />
@@ -184,6 +184,11 @@ export function Login() {
                 Iniciar Sesión
               </Button>
             </form>
+
+            <p className="mt-6 text-center text-sm text-[#D7E6F2]">
+              ¿Te invitó la Recompensando?{' '}
+              <span className="font-bold text-[#FFC540]">Activá tu cuenta</span>
+            </p>
 
             <MountainLine />
           </div>
