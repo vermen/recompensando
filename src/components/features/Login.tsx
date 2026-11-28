@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { Input } from '@/components/ui/input'
@@ -7,6 +7,11 @@ type LoginState = { email: string; password: string }
 
 export function Login() {
   const [values, setValues] = useState<LoginState>({ email: '', password: '' })
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    window.location.assign('/?login=ok')
+  }
 
   return (
     <main className="min-h-screen bg-ink text-cream">
@@ -48,7 +53,7 @@ export function Login() {
               Ingresá para ver el día de hoy.
             </p>
 
-            <form className="mt-8">
+            <form className="mt-8" onSubmit={handleSubmit}>
               <label
                 htmlFor="email"
                 className="text-xs font-bold tracking-wide text-white/60"
@@ -59,6 +64,7 @@ export function Login() {
                 id="email"
                 name="email"
                 type="email"
+                required
                 autoComplete="email"
                 placeholder="tu@email.com"
                 value={values.email}
@@ -78,6 +84,7 @@ export function Login() {
                 id="password"
                 name="password"
                 type="password"
+                required
                 autoComplete="current-password"
                 placeholder="••••••••"
                 value={values.password}
