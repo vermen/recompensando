@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Award, ChevronDown } from 'lucide-react'
 import { familyPoints, members } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
@@ -10,11 +11,20 @@ import { PointsReport } from '@/components/features/PointsReport.tsx'
 export function Home() {
   const view = useFamilyView()
   const selectedMember = members.find((member) => member.id === view.selectedMemberId) ?? null
+  const [loginNotice] = useState(
+    () => new URLSearchParams(window.location.search).get('login') === 'ok',
+  )
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
       <div className="absolute inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/50 to-ink" />
+
+      {loginNotice && (
+        <p className="relative z-20 mx-auto mt-4 w-fit rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
+          Sesión iniciada (demo)
+        </p>
+      )}
 
       <header className="relative z-10 mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-10">
         <div className="flex items-center gap-4 sm:gap-6">
