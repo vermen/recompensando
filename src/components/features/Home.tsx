@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { Award, ChevronDown } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 import { familyPoints, members } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { Button } from '@/components/ui/button'
@@ -11,9 +11,8 @@ import { PointsReport } from '@/components/features/PointsReport.tsx'
 export function Home() {
   const view = useFamilyView()
   const selectedMember = members.find((member) => member.id === view.selectedMemberId) ?? null
-  const [loginNotice] = useState(
-    () => new URLSearchParams(window.location.search).get('login') === 'ok',
-  )
+  const [searchParams] = useSearchParams()
+  const loginNotice = searchParams.get('login') === 'ok'
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">

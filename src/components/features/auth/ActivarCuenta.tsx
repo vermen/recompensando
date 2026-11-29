@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Check, Eye, EyeOff, Lock, Mail, Tag, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
@@ -11,6 +12,7 @@ type ActivationState = {
 }
 
 export function ActivarCuenta() {
+  const navigate = useNavigate()
   const [values, setValues] = useState<ActivationState>({
     code: '7 K 4 P 9',
     email: 'dipaduor@gmail.com',
@@ -21,6 +23,7 @@ export function ActivarCuenta() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    navigate('/login')
   }
 
   const update = (key: keyof ActivationState, value: string | boolean) => {
@@ -159,7 +162,10 @@ export function ActivarCuenta() {
           </form>
 
           <p className="activation-card__footer">
-            ¿Ya tienes una cuenta? <span className="activation-card__link">Iniciar sesión</span>
+            ¿Ya tienes una cuenta?{' '}
+            <Link to="/login" className="activation-card__link">
+              Iniciar sesión
+            </Link>
           </p>
         </section>
       </div>

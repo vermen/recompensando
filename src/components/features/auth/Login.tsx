@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Eye, Heart, Lock, LogIn, Mail, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,11 +48,12 @@ function MountainLine() {
 }
 
 export function Login() {
+  const navigate = useNavigate()
   const [values, setValues] = useState<LoginState>({ email: '', password: '' })
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    window.location.assign('/?login=ok')
+    navigate('/?login=ok')
   }
 
   return (
@@ -187,7 +189,9 @@ export function Login() {
 
             <p className="mt-6 text-center text-sm text-[#D7E6F2]">
               ¿Te invitó la Recompensando?{' '}
-              <span className="font-bold text-[#FFC540]">Activá tu cuenta</span>
+              <Link to="/activar-cuenta" className="font-bold text-[#FFC540] hover:underline">
+                Activá tu cuenta
+              </Link>
             </p>
 
             <MountainLine />
