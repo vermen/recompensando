@@ -1,6 +1,6 @@
 # SPEC 06 — Asignación múltiple de puntos
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 05
 > **Fecha:** 2026-11-29
 > **Objetivo:** Permitir seleccionar varias buenas acciones distintas a la vez en el panel «Agregar Puntos» y asignar su suma al participante, con un total que se actualiza en tiempo real.
