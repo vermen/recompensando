@@ -12,6 +12,7 @@ export const members: Member[] = [
     avatar: '/photos/vermen.png',
     points: 1250,
     trait: 'Líder del hogar',
+    type: 'nuclear',
   },
   {
     id: 'diana',
@@ -20,6 +21,7 @@ export const members: Member[] = [
     avatar: '/photos/diana.png',
     points: 1180,
     trait: 'Corazón del hogar',
+    type: 'nuclear',
   },
   {
     id: 'samuel',
@@ -28,6 +30,7 @@ export const members: Member[] = [
     avatar: '/photos/samuel.png',
     points: 820,
     trait: 'Disciplina y esfuerzo',
+    type: 'nuclear',
   },
   {
     id: 'daniel',
@@ -36,6 +39,7 @@ export const members: Member[] = [
     avatar: '/photos/daniel.png',
     points: 690,
     trait: 'Constancia y ayuda',
+    type: 'nuclear',
   },
   {
     id: 'marianita',
@@ -44,6 +48,7 @@ export const members: Member[] = [
     avatar: '/photos/mariana.png',
     points: 720,
     trait: 'Orden y colaboración',
+    type: 'nuclear',
   },
   {
     id: 'capi',
@@ -52,6 +57,7 @@ export const members: Member[] = [
     avatar: '/photos/capi.png',
     points: 340,
     trait: 'Alegría y compañía',
+    type: 'nuclear',
   },
 ]
 

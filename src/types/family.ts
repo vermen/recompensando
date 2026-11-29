@@ -1,3 +1,5 @@
+export type ParticipantType = 'nuclear' | 'familiar' | 'amigo'
+
 export type Member = {
   id: string
   name: string
@@ -5,6 +7,21 @@ export type Member = {
   avatar: string
   points: number
   trait: string
+  type: ParticipantType
+  birthDate?: string
+  relationship?: string
+  email?: string
+  invitedBy?: string
+}
+
+export type RegistrationInput = {
+  name: string
+  trait: string
+  birthDate: string
+  type: 'familiar' | 'amigo'
+  relationship: string
+  email: string
+  code: string
 }
 
 export type GoodAction = {
