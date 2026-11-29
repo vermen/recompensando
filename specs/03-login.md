@@ -1,6 +1,6 @@
 # SPEC 03 — Página de inicio de sesión (plantilla cinematográfica)
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 02
 > **Fecha:** 2026-11-28
 > **Objetivo:** Convertir `/login.html` en una réplica visual de

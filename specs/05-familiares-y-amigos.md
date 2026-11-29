@@ -1,6 +1,6 @@
 # SPEC 05 — Familiares y amigos: registro invitado y puntos
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 02, SPEC 03, SPEC 04
 > **Fecha:** 2026-11-29
 > **Objetivo:** Permitir que familiares y amigos se registren desde la home con un código de invitación y participen en la grilla y en el sistema de puntos por buenas acciones.

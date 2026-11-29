@@ -1,6 +1,6 @@
 # SPEC 02 — Interfaz familiar cinematográfica con shadcn/ui
 
-> **Estado:** Aprobado
+> **Estado:** Implemented
 > **Dependencias:** SPEC 01
 > **Fecha:** 2026-11-26
 > **Objetivo:** Recrear con fidelidad visual total la home de Recompensando y sus paneles de buenas acciones y reporte de puntos, idénticos a las referencias, usando shadcn/ui y una estructura de capas simple.
