@@ -197,3 +197,333 @@ button {
     font-size: 34px;
   }
 }
+
+.activation-page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  overflow-x: hidden;
+}
+
+.activation-page__backdrop,
+.activation-page__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.activation-page__backdrop {
+  z-index: -2;
+  background: url('/images/familia-backdrop.png') center 28% / cover no-repeat;
+}
+
+.activation-page__veil {
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(9, 33, 51, 0.25), rgba(4, 14, 24, 0.78) 72%),
+    linear-gradient(180deg, rgba(4, 14, 24, 0.66), rgba(4, 14, 24, 0.92));
+}
+
+.activation-page__content {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+
+.activation-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.activation-brand__title {
+  margin: 0;
+  font-size: clamp(30px, 4.4vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.activation-brand__tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: #d7e6f2;
+  font-size: clamp(9px, 1.4vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+}
+
+.activation-brand__tagline span {
+  width: 56px;
+  height: 1px;
+  background: #ffc540;
+}
+
+.activation-card {
+  width: 100%;
+  padding: 36px 48px 28px;
+  border: 1px solid rgba(126, 184, 222, 0.6);
+  border-radius: 40px;
+  background: linear-gradient(180deg, rgba(10, 34, 54, 0.94), rgba(5, 16, 27, 0.96));
+  box-shadow:
+    0 -12px 30px -14px rgba(255, 196, 64, 0.55),
+    0 18px 40px -20px rgba(255, 196, 64, 0.4),
+    inset 0 1px 0 rgba(255, 196, 64, 0.6);
+  text-align: center;
+}
+
+.activation-card__badge {
+  position: relative;
+  display: inline-flex;
+  margin-bottom: 12px;
+}
+
+.activation-card__check {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffc540;
+  color: #0a1a2b;
+  box-shadow: 0 0 14px rgba(255, 196, 64, 0.7);
+}
+
+.activation-card__title {
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 54px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.activation-card__lead {
+  margin-top: 8px;
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 700;
+  color: #fff;
+}
+
+.activation-card__hint {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d7e6f2;
+}
+
+.activation-inviter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 196, 64, 0.65);
+  border-radius: 20px;
+  background: linear-gradient(90deg, rgba(17, 58, 86, 0.95), rgba(8, 26, 40, 0.95));
+  box-shadow: 0 8px 24px -12px rgba(255, 196, 64, 0.55);
+  text-align: left;
+}
+
+.activation-inviter__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffc540;
+  color: #0a1a2b;
+}
+
+.activation-inviter__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #fff;
+}
+
+.activation-inviter__label {
+  font-size: 13px;
+  color: #d7e6f2;
+}
+
+.activation-field {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.activation-field__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #d7e6f2;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.activation-field__control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border: 1px solid rgba(126, 184, 222, 0.6);
+  border-radius: 999px;
+  background: rgba(10, 39, 64, 0.72);
+}
+
+.activation-field__control:focus-within {
+  border-color: #ffc540;
+  box-shadow: 0 0 0 3px rgba(255, 196, 64, 0.18);
+}
+
+.activation-field__control input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+}
+
+.activation-field__control input::placeholder {
+  color: rgba(233, 240, 247, 0.55);
+}
+
+#activation-code {
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+
+.activation-field__toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d7e6f2;
+  cursor: pointer;
+}
+
+.activation-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  color: #ece9e2;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.activation-terms input {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #ffc540;
+}
+
+.activation-terms__link {
+  color: #ffc540;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.activation-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  margin-top: 26px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd45e, #e8a90c);
+  color: #0a1a2b;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 10px 28px -8px rgba(255, 196, 64, 0.7);
+}
+
+.activation-submit:hover {
+  filter: brightness(1.05);
+}
+
+.activation-card__footer {
+  margin-top: 20px;
+  color: #d7e6f2;
+  font-size: 14px;
+}
+
+.activation-card__link {
+  color: #ffc540;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .activation-page {
+    align-items: flex-start;
+    padding: 24px 16px 40px;
+  }
+
+  .activation-page__backdrop {
+    background-position: center 20%;
+  }
+
+  .activation-page__content {
+    gap: 20px;
+  }
+
+  .activation-brand {
+    gap: 12px;
+  }
+
+  .activation-card {
+    padding: 28px 20px 24px;
+    border-radius: 28px;
+  }
+
+  .activation-card__hint {
+    font-size: 13px;
+  }
+
+  .activation-inviter {
+    padding: 12px 14px;
+  }
+
+  .activation-inviter__avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .activation-field__control {
+    padding: 10px 16px;
+  }
+
+  .activation-submit {
+    font-size: 18px;
+  }
+}
