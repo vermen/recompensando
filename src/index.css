@@ -82,30 +82,30 @@ button {
   }
 }
 
-.login-page {
+.auth-page {
   background: #071522;
   color: #F7F5F0;
   font-family: 'Montserrat', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.login-page .font-serif {
+.auth-page .font-serif {
   font-family: 'Playfair Display', Georgia, serif;
 }
 
-.login-page input::placeholder {
+.auth-page input::placeholder {
   color: rgba(233, 240, 247, 0.55);
   opacity: 1;
 }
 
-.login-page__grid {
+.auth-page__grid {
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: #071522;
 }
 
-.login-page__brand-panel {
+.auth-page__brand-panel {
   position: relative;
   overflow: hidden;
   display: flex;
@@ -121,7 +121,7 @@ button {
   box-shadow: 6px 0 24px -6px rgba(255, 196, 64, 0.55);
 }
 
-.login-page__brand-panel::before {
+.auth-page__brand-panel::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -131,7 +131,7 @@ button {
   background-position: center;
 }
 
-.login-page__brand-panel::after {
+.auth-page__brand-panel::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -144,7 +144,7 @@ button {
   );
 }
 
-.login-page__title {
+.auth-page__title {
   margin: 0;
   font-size: clamp(34px, 4vw, 62px);
   font-weight: 800;
@@ -152,7 +152,7 @@ button {
   letter-spacing: -1px;
 }
 
-.login-page__form-panel {
+.auth-page__form-panel {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -160,7 +160,7 @@ button {
   background: radial-gradient(circle at 50% 18%, #123049 0%, #071522 65%);
 }
 
-.login-page__card {
+.auth-page__card {
   width: 100%;
   max-width: 660px;
   border-radius: 48px;
@@ -174,26 +174,26 @@ button {
 }
 
 @media (max-width: 767px) {
-  .login-page__grid {
+  .auth-page__grid {
     grid-template-columns: 1fr;
   }
 
-  .login-page__brand-panel {
+  .auth-page__brand-panel {
     padding: 32px 20px;
     border-right: none;
     border-bottom: 2px solid rgba(255, 196, 64, 0.85);
   }
 
-  .login-page__form-panel {
+  .auth-page__form-panel {
     padding: 32px 20px;
   }
 
-  .login-page__card {
+  .auth-page__card {
     padding: 32px 24px;
     border-radius: 32px;
   }
 
-  .login-page__title {
+  .auth-page__title {
     font-size: 34px;
   }
 }

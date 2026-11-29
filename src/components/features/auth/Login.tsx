@@ -55,12 +55,12 @@ export function Login() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-page__grid">
-        <section className="login-page__brand-panel">
+    <main className="auth-page">
+      <div className="auth-page__grid">
+        <section className="auth-page__brand-panel">
           <div className="relative flex flex-col items-center gap-4">
             <FamilyHouseIcon />
-            <h1 className="login-page__title text-white">
+            <h1 className="auth-page__title text-white">
               Familia <span className="text-[#FFC540]">Ayala Duran</span>
             </h1>
             <div className="flex w-full max-w-[520px] items-center gap-4">
@@ -118,8 +118,8 @@ export function Login() {
           </div>
         </section>
 
-        <section className="login-page__form-panel">
-          <div className="login-page__card">
+        <section className="auth-page__form-panel">
+          <div className="auth-page__card">
             <div className="text-center">
               <h2 className="m-0 text-[clamp(38px,4vw,58px)] font-extrabold leading-tight text-white">
                 Bienvenido

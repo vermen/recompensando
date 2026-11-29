@@ -1,3 +1,3 @@
 export function ActivarCuenta() {
-  return <main>Activa tu cuenta</main>
+  return <main className="auth-page">Activa tu cuenta</main>
 }
