@@ -38,14 +38,26 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
 
         {member && (
           <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-white/15 pb-4">
-            <img
-              src={member.avatar}
-              alt={member.name}
-              className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-28"
-            />
+            {member.avatar ? (
+              <img
+                src={member.avatar}
+                alt={member.name}
+                className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-28"
+              />
+            ) : (
+              <div className="flex size-24 items-center justify-center rounded-full bg-gold text-4xl font-extrabold text-ink ring-4 ring-gold/80 sm:size-28">
+                {member.name.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-3xl font-extrabold text-white sm:text-5xl">{member.name}</p>
               <p className="text-lg text-white/60 sm:text-2xl">{member.role}</p>
+              {member.birthDate && (
+                <p className="mt-1 flex items-center gap-2 text-gold">
+                  <CalendarDays className="size-4" />
+                  {member.birthDate.split('-').reverse().join('/')}
+                </p>
+              )}
             </div>
             <div className="ml-auto text-right sm:border-l sm:border-white/20 sm:pl-6">
               <span className="block text-sm text-white/70 sm:text-base">Puntos actuales</span>
