@@ -1,6 +1,6 @@
 # SPEC 04 — Página de activación de cuenta con rutas y proxy
 
-> **Estado:** Borrador
+> **Estado:** Approved
 > **Dependencias:** SPEC 03
 > **Fecha:** 2026-11-28
 > **Objetivo:** Crear `/activar-cuenta` como réplica visual de
