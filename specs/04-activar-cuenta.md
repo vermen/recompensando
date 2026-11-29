@@ -35,10 +35,10 @@ middlewares propios. Supabase y la base de datos quedan para otro spec.
 - En `vite.config.ts`, `server.proxy` y `preview.proxy` para `/api/*`:
   `target` leído con `loadEnv`, `changeOrigin: true` y `rewrite` que
   quita el prefijo `/api`. Sin `configureServer` ni middlewares.
-- Plantilla de activación: fondo cinematográfico, cabecera «Familia
-  Ayala» con «Ayala» dorado y «RECOMPENSAS EN FAMILIA», tarjeta con borde
+- Plantilla de activación: fondo cinematográfico, cabecera «Recompensando»
+  en dorado y «RECOMPENSAS EN FAMILIA», tarjeta con borde
   azul/acero y glow dorado, icono de sobre con check, «Activa tu cuenta»,
-  «¡Estás a un paso de unirte a Familia Ayala!», el texto del código,
+  «¡Estás a un paso de unirte a Recompensando!», el texto del código,
   bloque «Te invitó a unirse / Mamá (Diana Ayala)», campos de código,
   correo y contraseña, casilla de términos, botón «Activar mi cuenta» y
   pie «¿Ya tienes una cuenta? Iniciar sesión».
@@ -115,7 +115,7 @@ contraseña vacía, `accepted: false`. El invitador es texto fijo:
 - [ ] Las rutas futuras pueden añadirse al array de `src/router.tsx`.
 - [ ] La activación reproduce la cabecera y la tarjeta de la plantilla.
 - [ ] El título dice «Activa tu cuenta» y el subtítulo «¡Estás a un paso
-      de unirte a Familia Ayala!».
+      de unirte a Recompensando!».
 - [ ] El código `7 K 4 P 9` es editable y el correo es
       `dipaduor@gmail.com`.
 - [ ] El invitador dice «Mamá (Diana Ayala)».

@@ -3,7 +3,7 @@
 > **Estado:** Aprobado
 > **Dependencias:** SPEC 01
 > **Fecha:** 2026-11-26
-> **Objetivo:** Recrear con fidelidad visual total la home de Familia Ayala y sus paneles de buenas acciones y reporte de puntos, idénticos a las referencias, usando shadcn/ui y una estructura de capas simple.
+> **Objetivo:** Recrear con fidelidad visual total la home de Recompensando y sus paneles de buenas acciones y reporte de puntos, idénticos a las referencias, usando shadcn/ui y una estructura de capas simple.
 
 ## Por qué existe este spec
 
@@ -96,7 +96,7 @@ Cada paso deja la aplicación ejecutable.
 - [x] La captura de `/` reproduce la composición, cabecera, seis tarjetas, paleta y tipografía de `references/plantilla-familayala.png`. Evidencia: `.playwright-mcp/audit-final-1200-home.png`. **Nota:** el criterio original decía «visualmente idéntica», imposible según el propio spec: las fotos del mockup son generadas y Decisiones prohíbe generar fotos nuevas, por lo que se usan los recortes autorizados de `references/*.jpg`.
 - [x] La captura del panel «Agregar Puntos» reproduce la estructura, los textos y el estilo de `references/lista-buenas-acciones.png`. Evidencia: `.playwright-mcp/audit-final-1200-actions-selected.png`. **Nota:** misma salvedad en fotos; los iconos son de `lucide-react`.
 - [x] La captura del panel «Mis Puntos» reproduce la estructura, los textos y el estilo de `references/detalle-familiar-familayala.png`. Evidencia: `.playwright-mcp/audit-final-1200-report.png`. **Nota:** misma salvedad en fotos y trofeo.
-- [x] La cabecera muestra «Familia Ayala» (con «Ayala» en dorado), debajo «Puntos • Recompensas • Hábitos • Convivencia», el icono de casa y el control «Mis Puntos» con medalla, 750 pts y chevron. **Nota:** corregido; el borrador indicaba «Recompensando / los chinitos», pero la plantilla manda (véase «Por qué existe este spec»). Implementado en `src/components/features/Home.tsx:44-49`.
+- [x] La cabecera muestra «Recompensando» (en dorado), debajo «Puntos • Recompensas • Hábitos • Convivencia», el icono de casa y el control «Mis Puntos» con medalla, 750 pts y chevron. **Nota:** rebranding del 2026-11-29 por decisión del usuario; el mockup y el criterio original indicaban «Familia Ayala». Implementado en `src/components/features/Home.tsx`.
 - [x] La grilla muestra seis tarjetas con foto y los nombres Vermen, Diana, Samuel, Daniel, Mariana y Capi. Evidencia: snapshot de `/` y `src/data/family.ts:7-56`.
 - [x] Los puntos visibles son 1.250, 1.180, 820, 690, 720 y 340 respectivamente. Evidencia: snapshot de `/` tras usar `formatPoints` (`src/lib/utils.ts:8-11`). Antes se mostraban «1250» y «1180»: corregido.
 - [x] Las etiquetas de rasgo son «Líder del hogar», «Corazón del hogar», «Disciplina y esfuerzo», «Constancia y ayuda», «Orden y colaboración» y «Alegría y compañía». Evidencia: `src/data/family.ts:14,22,30,38,46,54` y snapshot de `/`.

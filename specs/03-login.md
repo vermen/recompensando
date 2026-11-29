@@ -5,7 +5,7 @@
 > **Fecha:** 2026-11-28
 > **Objetivo:** Convertir `/login.html` en una réplica visual de
 > `references/plantilla-login.png`: panel izquierdo cinematográfico de
-> Familia Ayala y panel derecho con tarjeta de acceso, conservando solo
+> Recompensando y panel derecho con tarjeta de acceso, conservando solo
 > correo y contraseña, la validación HTML y la navegación a `/?login=ok`.
 
 ## Por qué existe este spec
@@ -22,7 +22,7 @@ Supabase.
 **Incluye:**
 
 - Panel izquierdo: fondo cinematográfico, icono de casa dorado con familia,
-  título «Familia Ayala» con «Ayala» dorado, separador con
+  título «Recompensando» en dorado, separador con
   «RECOMPENSAS EN FAMILIA», eslogan en cursiva «Pequeñas acciones, grandes
   recompensas, en un hogar que crece en unidad» y tres bloques inferiores:
   «Motiva buenos hábitos», «Reconoce el esfuerzo» y «Fortalece la
@@ -96,7 +96,7 @@ home se muestra igual que hoy. «Recordarme» es solo visual: no guarda nada.
 - [ ] La pantalla se divide en dos columnas con divisor dorado vertical.
 - [ ] El panel izquierdo usa `/images/familia-backdrop.png` con degradado
       oscuro y muestra el icono de casa dorado con familia.
-- [ ] El título dice «Familia Ayala», con «Ayala» en dorado.
+- [ ] El título dice «Recompensando», en dorado.
 - [ ] El separador dice «RECOMPENSAS EN FAMILIA» con líneas doradas.
 - [ ] El eslogan dice «Pequeñas acciones, grandes recompensas, en un hogar
       que crece en unidad» en cursiva, con «unidad» en dorado.

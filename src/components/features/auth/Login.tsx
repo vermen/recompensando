@@ -63,7 +63,7 @@ export function Login() {
           <div className="relative flex flex-col items-center gap-4">
             <FamilyHouseIcon />
             <h1 className="auth-page__title text-white">
-              Familia <span className="text-[#FFC540]">Ayala Duran</span>
+              <span className="text-[#FFC540]">Recompensando</span>
             </h1>
             <div className="flex w-full max-w-[520px] items-center gap-4">
               <span className="h-px flex-1 bg-[#FFC540]" />

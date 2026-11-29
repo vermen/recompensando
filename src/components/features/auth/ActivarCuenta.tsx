@@ -40,7 +40,7 @@ export function ActivarCuenta() {
           <FamilyHouseIcon className="size-16 text-[#FFC540] drop-shadow-[0_0_12px_rgba(255,196,64,0.55)] sm:size-20" />
           <div>
             <h1 className="activation-brand__title">
-              Familia <span className="text-[#FFC540]">Ayala</span>
+              <span className="text-[#FFC540]">Recompensando</span>
             </h1>
             <div className="activation-brand__tagline">
               <span />
@@ -62,7 +62,7 @@ export function ActivarCuenta() {
             Activa <span className="text-[#FFC540]">tu cuenta</span>
           </h2>
           <p className="activation-card__lead">
-            ¡Estás a un paso de unirte a Familia Ayala!
+            ¡Estás a un paso de unirte a Recompensando!
           </p>
           <p className="activation-card__hint">
             Te enviamos un código de verificación a tu correo electrónico.
@@ -151,7 +151,7 @@ export function ActivarCuenta() {
               />
               <span>
                 Acepto los <span className="activation-terms__link">términos y condiciones</span> de
-                uso de Familia Ayala.
+                uso de Recompensando.
               </span>
             </label>
 

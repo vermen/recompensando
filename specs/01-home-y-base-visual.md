@@ -1,19 +1,19 @@
-# SPEC 01 — Home y base visual de Familia Ayala
+# SPEC 01 — Home y base visual de Recompensando
 
 > **Estado:** Implementado
 > **Dependencias:** Ninguna
 > **Fecha:** 2026-11-26
-> **Objetivo:** Convertir `/` en la portada de Familia Ayala con una cuadrícula de miembros y un panel de progreso, usando `references/guitar.png` únicamente como referencia de disposición.
+> **Objetivo:** Convertir `/` en la portada de Recompensando con una cuadrícula de miembros y un panel de progreso, usando `references/guitar.png` únicamente como referencia de disposición.
 
 ## Por qué existe este spec
 
-La imagen de referencia pertenece a una tienda de guitarras. solo se toma su ritmo visual: banda de cabecera, título centrado, grid de tarjetas y pie. La identidad, los datos y las reglas son propias de Familia Ayala.
+La imagen de referencia pertenece a una tienda de guitarras. solo se toma su ritmo visual: banda de cabecera, título centrado, grid de tarjetas y pie. La identidad, los datos y las reglas son propias de Recompensando.
 
 ## Alcance
 
 **Incluye:**
 
-- Cabecera oscura con la marca "Familia Ayala" y un control "Mi progreso" que abre un panel.
+- Cabecera oscura con la marca "Recompensando" y un control "Mi progreso" que abre un panel.
 - Panel "Mi progreso": puntos del miembro, barra hacia 100 y estado de recompensa.
 - Hero con título centrado y subtítulo breve.
 - Grid de tarjetas de miembro: avatar con iniciales, nombre, puntos y barra de progreso.
@@ -64,7 +64,7 @@ Cada paso deja la aplicación ejecutable.
 ## Criterios de aceptación
 
 - [x] `npm run dev` sirve `/` sin errores en consola.
-- [x] La cabecera muestra "Familia Ayala" y un control "Mi progreso".
+- [x] La cabecera muestra "Recompensando" y un control "Mi progreso".
 - [x] Al abrir "Mi progreso" con un miembro seleccionado se ven los puntos, una barra hacia 100 y el estado de recompensa.
   - Nota (auditoría): el criterio original omitía la selección previa; sin miembro seleccionado el panel muestra el estado vacío del criterio siguiente.
 - [x] Sin miembro seleccionado, el panel muestra "Aún no hay acciones registradas".
