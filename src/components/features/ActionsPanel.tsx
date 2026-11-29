@@ -15,7 +15,9 @@ type ActionsPanelProps = {
   member: Member | null
   open: boolean
   selectedActionId: string | null
+  selectedActionIds?: string[]
   onSelectAction: (id: string) => void
+  onToggleAction?: (id: string) => void
   onAssign: () => void
   onClose: () => void
 }
@@ -24,11 +26,16 @@ export function ActionsPanel({
   member,
   open,
   selectedActionId,
+  selectedActionIds,
   onSelectAction,
+  onToggleAction,
   onAssign,
   onClose,
 }: ActionsPanelProps) {
-  const selectedAction = goodActions.find((action) => action.id === selectedActionId)
+  const ids = selectedActionIds ?? (selectedActionId ? [selectedActionId] : [])
+  const selectedActions = goodActions.filter((action) => ids.includes(action.id))
+  const total = selectedActions.reduce((sum, action) => sum + action.points, 0)
+  const toggle = (id: string) => (onToggleAction ? onToggleAction(id) : onSelectAction(id))
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -40,7 +47,7 @@ export function ActionsPanel({
               Agregar Puntos
             </DialogTitle>
             <DialogDescription className="text-base text-white/60 sm:text-lg">
-              Selecciona la buena acción realizada
+              Selecciona las buenas acciones realizadas
             </DialogDescription>
           </div>
         </div>
@@ -79,12 +86,12 @@ export function ActionsPanel({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {goodActions.map((action) => {
-            const selected = action.id === selectedActionId
+            const selected = ids.includes(action.id)
             return (
               <button
                 key={action.id}
                 type="button"
-                onClick={() => onSelectAction(action.id)}
+                onClick={() => toggle(action.id)}
                 aria-pressed={selected}
                 className={cn(
                   'relative flex min-h-24 items-center gap-3 rounded-2xl border-2 border-white/15 bg-[#12243a] p-4 text-left transition-all hover:border-gold/60',
@@ -110,6 +117,10 @@ export function ActionsPanel({
           })}
         </div>
 
+        <p className="mt-4 rounded-2xl border-2 border-gold/60 bg-[#17304a] px-5 py-3 text-center text-lg font-bold text-white sm:text-xl">
+          Total a asignar: +{formatPoints(total)} pts
+        </p>
+
         <div className="mt-4 flex flex-col-reverse gap-3 border-t border-white/15 pt-5 sm:flex-row sm:justify-end">
           <Button
             variant="outline"
@@ -120,11 +131,11 @@ export function ActionsPanel({
           </Button>
           <Button
             onClick={onAssign}
-            disabled={!selectedAction}
+            disabled={total === 0}
             className="rounded-full border border-gold bg-gradient-to-r from-[#f5c542] to-[#d4af37] px-8 py-3 text-base font-extrabold text-ink shadow-[0_0_24px_rgba(212,175,55,0.45)] disabled:opacity-40"
           >
             <Star className="size-5 fill-ink" />
-            Asignar {selectedAction ? `+${selectedAction.points}` : ''} pts
+            Asignar {total > 0 ? `+${formatPoints(total)}` : ''} pts
           </Button>
         </div>
       </DialogContent>
