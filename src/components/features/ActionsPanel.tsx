@@ -47,11 +47,17 @@ export function ActionsPanel({
 
         {member && (
           <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-white/15 pb-5">
-            <img
-              src={member.avatar}
-              alt={member.name}
-              className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-32"
-            />
+            {member.avatar ? (
+              <img
+                src={member.avatar}
+                alt={member.name}
+                className="size-24 rounded-full object-cover ring-4 ring-gold/80 sm:size-32"
+              />
+            ) : (
+              <div className="flex size-24 items-center justify-center rounded-full bg-gold text-4xl font-extrabold text-ink ring-4 ring-gold/80 sm:size-32">
+                {member.name.charAt(0).toUpperCase()}
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-3xl font-extrabold text-white sm:text-5xl">{member.name}</p>
               <p className="text-lg text-white/60 sm:text-2xl">{member.role}</p>
