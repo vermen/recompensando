@@ -44,6 +44,15 @@ const traitIcons: Record<string, LucideIcon> = {
   capi: PawPrint,
 }
 
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('')
+}
+
 export function MemberCard({ member, active, onClick }: MemberCardProps) {
   const theme = themes[member.id] ?? themes.vermen
   const TraitIcon = traitIcons[member.id] ?? Sparkles
@@ -86,12 +95,24 @@ export function MemberCard({ member, active, onClick }: MemberCardProps) {
         </svg>
         <CardContent className="relative flex min-h-[260px] flex-col justify-between p-5 sm:p-6">
           <div className="flex items-center gap-4">
-            <img
-              src={member.avatar}
-              alt={member.name}
-              className="size-28 shrink-0 rounded-full object-cover sm:size-32"
-              style={{ boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)` }}
-            />
+            {member.avatar ? (
+              <img
+                src={member.avatar}
+                alt={member.name}
+                className="size-28 shrink-0 rounded-full object-cover sm:size-32"
+                style={{ boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)` }}
+              />
+            ) : (
+              <div
+                className="flex size-28 shrink-0 items-center justify-center rounded-full text-3xl font-extrabold text-[#0a1a2b] sm:size-32"
+                style={{
+                  background: theme.border,
+                  boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)`,
+                }}
+              >
+                {getInitials(member.name)}
+              </div>
+            )}
             <div className="min-w-0">
               <h3 className="text-3xl font-extrabold leading-none tracking-tight text-white">
                 {member.name}
