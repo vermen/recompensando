@@ -67,7 +67,12 @@ export function useFamilyView() {
   }
 
   const closePanel = () => {
-    setState((current) => ({ ...current, activePanel: 'none' }))
+    setState((current) => ({
+      ...current,
+      activePanel: 'none',
+      selectedActionId: null,
+      selectedActionIds: [],
+    }))
   }
 
   const assignActions = () => {
@@ -76,7 +81,24 @@ export function useFamilyView() {
     const target = participants.find((member) => member.id === state.selectedMemberId)
 
     if (selected.length > 0 && target) {
-      const updated: Member = { ...target, points: target.points + total }
+      const date = new Date().toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+      const updated: Member = {
+        ...target,
+        points: target.points + total,
+        history: [
+          ...(target.history ?? []),
+          ...selected.map((action) => ({
+            action: action.label,
+            date,
+            points: action.points,
+            icon: action.icon,
+          })),
+        ],
+      }
       persistAdded([...addedParticipants.filter((member) => member.id !== updated.id), updated])
     }
 
