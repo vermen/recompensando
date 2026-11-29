@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Award, ChevronDown, UserPlus } from 'lucide-react'
 import { useSearchParams } from 'react-router'
-import { familyPoints } from '@/data/family'
+import { defaultMemberId } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
@@ -15,6 +15,8 @@ export function Home() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
+  const reportMember =
+    selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
   const [searchParams] = useSearchParams()
   const loginNotice = searchParams.get('login') === 'ok'
 
@@ -53,7 +55,7 @@ export function Home() {
             <span className="text-left">
               <span className="block text-xs font-medium text-white/80">Mis Puntos</span>
               <span className="block text-2xl font-extrabold text-gold sm:text-3xl">
-                {familyPoints} pts
+                {reportMember?.points ?? 0} pts
               </span>
             </span>
             <ChevronDown className="size-5 text-gold" />
@@ -87,9 +89,9 @@ export function Home() {
       <ActionsPanel
         member={selectedMember}
         open={view.activePanel === 'actions'}
-        selectedActionId={view.selectedActionId}
-        onSelectAction={view.selectAction}
-        onAssign={view.assignAction}
+        selectedActionIds={view.selectedActionIds}
+        onToggleAction={view.toggleAction}
+        onAssign={view.assignActions}
         onClose={view.closePanel}
       />
 

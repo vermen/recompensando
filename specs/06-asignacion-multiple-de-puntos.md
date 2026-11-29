@@ -26,7 +26,7 @@ El panel actual solo permite una acción por asignación. Se necesita marcar var
 
 - Supabase, auth, RLS ni escritura remota.
 - Repetir la misma acción o contadores de cantidad.
-- Recalcular el contador global «750 pts» de la cabecera.
+- Un total global que sume a todos los participantes.
 - Agrupar las acciones en una sola entrada de historial.
 - Canje de recompensas ni nuevas reglas de puntos.
 - Edición o borrado de entradas del historial.
@@ -84,7 +84,9 @@ El total es derivado, no se guarda: `sum(goodActions.filter(a => selectedActionI
 - [ ] Cada acción marcada genera una entrada en el historial con sus puntos y la fecha actual.
 - [ ] El panel «Mis Puntos» muestra esas entradas para el participante.
 - [ ] Tras recargar persisten los puntos y el historial.
-- [ ] El contador global «750 pts» de la cabecera no cambia.
+- [ ] El contador «Mis Puntos» de la cabecera muestra los puntos del participante que abre el informe.
+- [ ] «Total del mes» es la suma de las entradas del historial del participante.
+- [ ] «Total acumulado» coincide con «Puntos actuales» del participante.
 - [ ] No hay conexión ni código de Supabase.
 - [ ] Responsive a 375 px y `prefers-reduced-motion`.
 - [ ] `npm run lint` y `npm run build` terminan con código 0.
@@ -96,7 +98,8 @@ El total es derivado, no se guarda: `sum(goodActions.filter(a => selectedActionI
 - **Sí:** total en vivo en fila y en el botón.
 - **Sí:** una entrada de historial por acción asignada.
 - **Sí:** persistencia con `localStorage` y clave `recompensando:participantes:v1`.
-- **No:** repeticiones, cantidades, Supabase ni cambio del contador global.
+- **Sí:** cabecera y totales del informe sincronizados con el participante.
+- **No:** repeticiones, cantidades ni Supabase.
 - **No:** historial agrupado ni edición de entradas.
 
 ## Riesgos

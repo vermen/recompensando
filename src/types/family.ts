@@ -49,7 +49,6 @@ export type Panel = 'none' | 'actions' | 'report'
 
 export type FamilyViewState = {
   selectedMemberId: string | null
-  selectedActionId: string | null
   selectedActionIds: string[]
   activePanel: Panel
 }

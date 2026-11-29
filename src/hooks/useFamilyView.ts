@@ -6,7 +6,6 @@ import type { FamilyViewState, Member, RegistrationInput } from '@/types/family'
 
 const initialState: FamilyViewState = {
   selectedMemberId: null,
-  selectedActionId: null,
   selectedActionIds: [],
   activePanel: 'none',
 }
@@ -30,7 +29,6 @@ export function useFamilyView() {
   const selectMember = (id: string) => {
     setState({
       selectedMemberId: id,
-      selectedActionId: null,
       selectedActionIds: [],
       activePanel: 'actions',
     })
@@ -41,21 +39,8 @@ export function useFamilyView() {
       const next = current.selectedActionIds.includes(id)
         ? current.selectedActionIds.filter((item) => item !== id)
         : [...current.selectedActionIds, id]
-      return {
-        ...current,
-        selectedActionIds: next,
-        selectedActionId: next.at(-1) ?? null,
-      }
+      return { ...current, selectedActionIds: next }
     })
-  }
-
-  // Compatibilidad temporal con el panel de una sola acción.
-  const selectAction = (id: string) => {
-    setState((current) => ({
-      ...current,
-      selectedActionIds: [id],
-      selectedActionId: id,
-    }))
   }
 
   const openReport = () => {
@@ -70,7 +55,6 @@ export function useFamilyView() {
     setState((current) => ({
       ...current,
       activePanel: 'none',
-      selectedActionId: null,
       selectedActionIds: [],
     }))
   }
@@ -105,13 +89,9 @@ export function useFamilyView() {
     setState((current) => ({
       ...current,
       activePanel: 'none',
-      selectedActionId: null,
       selectedActionIds: [],
     }))
   }
-
-  // Compatibilidad temporal con el botón actual del panel.
-  const assignAction = assignActions
 
   const addParticipant = (input: RegistrationInput): boolean => {
     const code = input.code.replace(/\s/g, '').toUpperCase()
@@ -140,11 +120,9 @@ export function useFamilyView() {
     ...state,
     participants,
     selectMember,
-    selectAction,
     toggleAction,
     openReport,
     closePanel,
-    assignAction,
     assignActions,
     addParticipant,
   }

@@ -14,10 +14,8 @@ import {
 type ActionsPanelProps = {
   member: Member | null
   open: boolean
-  selectedActionId: string | null
-  selectedActionIds?: string[]
-  onSelectAction: (id: string) => void
-  onToggleAction?: (id: string) => void
+  selectedActionIds: string[]
+  onToggleAction: (id: string) => void
   onAssign: () => void
   onClose: () => void
 }
@@ -25,17 +23,13 @@ type ActionsPanelProps = {
 export function ActionsPanel({
   member,
   open,
-  selectedActionId,
   selectedActionIds,
-  onSelectAction,
   onToggleAction,
   onAssign,
   onClose,
 }: ActionsPanelProps) {
-  const ids = selectedActionIds ?? (selectedActionId ? [selectedActionId] : [])
-  const selectedActions = goodActions.filter((action) => ids.includes(action.id))
+  const selectedActions = goodActions.filter((action) => selectedActionIds.includes(action.id))
   const total = selectedActions.reduce((sum, action) => sum + action.points, 0)
-  const toggle = (id: string) => (onToggleAction ? onToggleAction(id) : onSelectAction(id))
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -86,12 +80,12 @@ export function ActionsPanel({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {goodActions.map((action) => {
-            const selected = ids.includes(action.id)
+            const selected = selectedActionIds.includes(action.id)
             return (
               <button
                 key={action.id}
                 type="button"
-                onClick={() => toggle(action.id)}
+                onClick={() => onToggleAction(action.id)}
                 aria-pressed={selected}
                 className={cn(
                   'relative flex min-h-24 items-center gap-3 rounded-2xl border-2 border-white/15 bg-[#12243a] p-4 text-left transition-all hover:border-gold/60',

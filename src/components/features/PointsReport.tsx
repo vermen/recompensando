@@ -21,6 +21,8 @@ type PointsReportProps = {
 export function PointsReport({ member, open, onClose }: PointsReportProps) {
   const points = member?.points ?? 0
   const progress = Math.min(Math.round((points / reward.cost) * 100), 100)
+  const history = member?.history ?? pointsHistory
+  const monthlyTotal = history.reduce((sum, entry) => sum + entry.points, 0)
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -110,7 +112,7 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
           </div>
 
           <div className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/15 bg-black/25">
-            {pointsHistory.map((entry) => (
+            {history.map((entry) => (
               <div key={`${entry.action}-${entry.date}`} className="flex items-center gap-3 p-2 sm:gap-4 sm:p-3">
                 <ActionIcon name={entry.icon} className="size-6 shrink-0 text-gold sm:size-7" />
                 <span className="min-w-0 flex-1 truncate text-sm text-white sm:text-base">
@@ -133,14 +135,18 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
             <Star className="size-10 fill-gold text-gold" />
             <div>
               <p className="text-sm text-white/70 sm:text-base">Total del mes</p>
-              <p className="text-xl font-extrabold text-gold sm:text-2xl">+270 pts</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">
+                +{formatPoints(monthlyTotal)} pts
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
             <CalendarDays className="size-10 text-gold" />
             <div>
               <p className="text-sm text-white/70 sm:text-base">Total acumulado</p>
-              <p className="text-xl font-extrabold text-gold sm:text-2xl">820 pts</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">
+                {formatPoints(points)} pts
+              </p>
             </div>
           </div>
         </div>
