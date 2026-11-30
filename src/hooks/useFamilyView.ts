@@ -10,14 +10,15 @@ const initialState: FamilyViewState = {
   activePanel: 'none',
 }
 
-export function useFamilyView() {
+export function useFamilyView(initialParticipants: Member[] = []) {
   const [state, setState] = useState<FamilyViewState>(initialState)
   const [addedParticipants, setAddedParticipants] = useState<Member[]>(() => loadParticipants())
 
   const addedIds = new Set(addedParticipants.map((participant) => participant.id))
+  const baseParticipants =
+    initialParticipants.length > 0 ? initialParticipants : [...members, ...seededParticipants]
   const participants = [
-    ...members.filter((member) => !addedIds.has(member.id)),
-    ...seededParticipants.filter((member) => !addedIds.has(member.id)),
+    ...baseParticipants.filter((member) => !addedIds.has(member.id)),
     ...addedParticipants,
   ]
 
@@ -109,7 +110,7 @@ export function useFamilyView() {
       relationship: input.relationship.trim(),
       email: input.email.trim(),
       // El código mock pertenece al núcleo familiar.
-      invitedBy: 'vermen',
+      invitedBy: '00000000-0000-4000-8000-000000000001',
     }
 
     persistAdded([...addedParticipants, participant])

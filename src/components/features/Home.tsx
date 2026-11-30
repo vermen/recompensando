@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Award, ChevronDown, LogOut, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
 import { useAuthSession } from '@/hooks/useAuthSession.tsx'
 import { useFamilyView } from '@/hooks/useFamilyView'
+import { fetchParticipants } from '@/lib/participantRepository'
+import type { Member } from '@/types/family'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
@@ -11,7 +13,9 @@ import { ParticipantDialog } from '@/components/features/ParticipantDialog.tsx'
 import { PointsReport } from '@/components/features/PointsReport.tsx'
 
 export function Home() {
-  const view = useFamilyView()
+  const [remoteParticipants, setRemoteParticipants] = useState<Member[]>([])
+  const [participantsError, setParticipantsError] = useState<string | null>(null)
+  const view = useFamilyView(remoteParticipants)
   const [dialogOpen, setDialogOpen] = useState(false)
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
@@ -19,10 +23,26 @@ export function Home() {
     selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
   const { user, signOut } = useAuthSession()
 
+  useEffect(() => {
+    fetchParticipants()
+      .then(setRemoteParticipants)
+      .catch((error: unknown) => {
+        setParticipantsError(
+          error instanceof Error ? error.message : 'No se pudieron cargar los participantes',
+        )
+      })
+  }, [])
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
       <div className="absolute inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/50 to-ink" />
+
+      {participantsError && (
+        <p role="alert" className="relative z-20 mx-auto mt-4 w-fit rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
+          {participantsError}
+        </p>
+      )}
 
       <header className="relative z-10 mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-10">
         <div className="flex items-center gap-4 sm:gap-6">

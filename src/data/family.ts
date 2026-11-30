@@ -2,11 +2,11 @@ import type { GoodAction, Member, PointsEntry, Reward } from '@/types/family'
 
 export const familyPoints = 750
 
-export const defaultMemberId = 'samuel'
+export const defaultMemberId = '00000000-0000-4000-8000-000000000003'
 
 export const members: Member[] = [
   {
-    id: 'vermen',
+    id: '00000000-0000-4000-8000-000000000001',
     name: 'Vermen',
     role: 'Papá',
     avatar: '/photos/vermen.png',
@@ -15,7 +15,7 @@ export const members: Member[] = [
     type: 'nuclear',
   },
   {
-    id: 'diana',
+    id: '00000000-0000-4000-8000-000000000002',
     name: 'Diana',
     role: 'Mamá',
     avatar: '/photos/diana.png',
@@ -24,7 +24,7 @@ export const members: Member[] = [
     type: 'nuclear',
   },
   {
-    id: 'samuel',
+    id: '00000000-0000-4000-8000-000000000003',
     name: 'Samuel',
     role: 'Hijo mayor',
     avatar: '/photos/samuel.png',
@@ -33,7 +33,7 @@ export const members: Member[] = [
     type: 'nuclear',
   },
   {
-    id: 'daniel',
+    id: '00000000-0000-4000-8000-000000000004',
     name: 'Daniel',
     role: 'Hijo',
     avatar: '/photos/daniel.png',
@@ -42,7 +42,7 @@ export const members: Member[] = [
     type: 'nuclear',
   },
   {
-    id: 'marianita',
+    id: '00000000-0000-4000-8000-000000000005',
     name: 'Marianita',
     role: 'Hija',
     avatar: '/photos/mariana.png',
@@ -51,7 +51,7 @@ export const members: Member[] = [
     type: 'nuclear',
   },
   {
-    id: 'capi',
+    id: '00000000-0000-4000-8000-000000000006',
     name: 'Capi',
     role: 'Perrito de la familia',
     avatar: '/photos/capi.png',
