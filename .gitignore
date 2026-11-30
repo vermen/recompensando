@@ -37,3 +37,6 @@ AI-ENGINEERING-MASTER-PLAN.md
 
 # Git worktrees
 .worktrees/
+
+# Supabase CLI temp files
+supabase/.temp/
