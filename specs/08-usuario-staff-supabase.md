@@ -1,6 +1,6 @@
 # SPEC 08 — Usuario staff y rol de administrador en Supabase
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 07
 > **Fecha:** 2026-11-30
 > **Objetivo:** Modelar al usuario staff de Recompensando como un usuario de Supabase Auth vinculado al participante Vermen, con su rol guardado en una tabla `user_roles` y lectura restringida por RLS.
@@ -67,18 +67,18 @@ where id = '00000000-0000-4000-8000-000000000001';
 
 ## Criterios de aceptación
 
-- [ ] Existe un usuario en `auth.users` con email `vermenrainer@gmail.com`.
-- [ ] Existe el tipo `app_role` con los valores `admin` y `member`.
-- [ ] Existe `public.user_roles` con `auth_user_id` uuid PK hacia `auth.users` y `role` no nulo.
-- [ ] RLS está habilitado en `user_roles` y la política `leer propio rol` permite `select` a `authenticated` solo para el propio `auth.uid()`.
-- [ ] `user_roles` tiene exactamente una fila, con rol `admin`, para el usuario staff.
-- [ ] El participante `...0001` tiene `auth_user_id` igual al UUID del usuario staff.
-- [ ] Los otros siete participantes conservan `auth_user_id` nulo y la tabla sigue con exactamente 8 filas.
-- [ ] No se creó ningún participante nuevo ni otra tabla o vista.
-- [ ] Existe una migración nueva en `supabase/migrations/` con timestamp posterior a `20261130040125`.
-- [ ] `supabase/migrations/20261130040125_create_participants_table.sql` no fue modificada.
-- [ ] `opencode.json` terminó con `read_only=true`.
-- [ ] No hay cambios en `src/` ni dependencias nuevas.
+- [x] Existe un usuario en `auth.users` con email `vermenrainer@gmail.com`.
+- [x] Existe el tipo `app_role` con los valores `admin` y `member`.
+- [x] Existe `public.user_roles` con `auth_user_id` uuid PK hacia `auth.users` y `role` no nulo.
+- [x] RLS está habilitado en `user_roles` y la política `leer propio rol` permite `select` a `authenticated` solo para el propio `auth.uid()`.
+- [x] `user_roles` tiene exactamente una fila, con rol `admin`, para el usuario staff.
+- [x] El participante `...0001` tiene `auth_user_id` igual al UUID del usuario staff.
+- [x] Los otros siete participantes conservan `auth_user_id` nulo y la tabla sigue con exactamente 8 filas.
+- [x] No se creó ningún participante nuevo ni otra tabla o vista.
+- [x] Existe una migración nueva en `supabase/migrations/` con timestamp posterior a `20261130040125`.
+- [x] `supabase/migrations/20261130040125_create_participants_table.sql` no fue modificada.
+- [x] `opencode.json` terminó con `read_only=true`.
+- [x] No hay cambios en `src/` ni dependencias nuevas.
 
 ## Decisiones
 
