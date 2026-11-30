@@ -1,6 +1,6 @@
 # SPEC 10 — Esquema de puntos, catálogos y vistas en Supabase
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 06, SPEC 07, SPEC 08
 > **Fecha:** 2026-11-30
 > **Objetivo:** Materializar en Supabase el resto del esquema canónico —catálogos, asignaciones, recompensas, invitaciones y vistas— con RLS de lectura y escritura restringida al rol admin.
@@ -72,22 +72,22 @@ create policy "solo admin registra asignaciones" on point_assignments
 
 ## Criterios de aceptación
 
-- [ ] Existe `invitation_status` con los valores `pendiente`, `usada` y `expirada`.
-- [ ] Existen `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations` con las columnas y constraints del esquema canónico.
-- [ ] Existen los cuatro índices nuevos listados en el modelo de datos.
-- [ ] Existen las tres vistas con `security_invoker = true`.
-- [ ] `good_actions` tiene exactamente 9 filas y `rewards` exactamente 1.
-- [ ] `point_assignments`, `point_assignment_items` e `invitations` tienen 0 filas.
-- [ ] `participants` sigue con exactamente 8 filas y `user_roles` con 1.
-- [ ] Las cinco tablas nuevas tienen RLS habilitado.
-- [ ] Existen políticas `select` a `authenticated` en `good_actions` y `rewards`.
-- [ ] Las políticas de inserción en `point_assignments` y `point_assignment_items` exigen `admin` en `user_roles` mediante `(select auth.uid())`.
-- [ ] `authenticated` tiene grant de `select` sobre las tablas y vistas nuevas.
-- [ ] Existe una migración nueva en `supabase/migrations/` con timestamp posterior a `20261130195050` y coincide con el historial remoto.
-- [ ] No se modificaron `20261130040125_create_participants_table.sql` ni `20261130195050_create_user_roles.sql`.
-- [ ] No hay cambios en `src/` ni dependencias nuevas.
-- [ ] `read_only=true` quedó restaurado en `opencode.json`.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Existe `invitation_status` con los valores `pendiente`, `usada` y `expirada`.
+- [x] Existen `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations` con las columnas y constraints del esquema canónico.
+- [x] Existen los cuatro índices nuevos listados en el modelo de datos.
+- [x] Existen las tres vistas con `security_invoker = true`.
+- [x] `good_actions` tiene exactamente 9 filas y `rewards` exactamente 1.
+- [x] `point_assignments`, `point_assignment_items` e `invitations` tienen 0 filas.
+- [x] `participants` sigue con exactamente 8 filas y `user_roles` con 1.
+- [x] Las cinco tablas nuevas tienen RLS habilitado.
+- [x] Existen políticas `select` a `authenticated` en `good_actions` y `rewards`.
+- [x] Las políticas de inserción en `point_assignments` y `point_assignment_items` exigen `admin` en `user_roles` mediante `(select auth.uid())`.
+- [x] `authenticated` tiene grant de `select` sobre las tablas y vistas nuevas.
+- [x] Existe una migración nueva en `supabase/migrations/` con timestamp posterior a `20261130195050` y coincide con el historial remoto.
+- [x] No se modificaron `20261130040125_create_participants_table.sql` ni `20261130195050_create_user_roles.sql`.
+- [x] No hay cambios en `src/` ni dependencias nuevas.
+- [x] `read_only=true` quedó restaurado en `opencode.json`.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
 
 ## Decisiones
 
