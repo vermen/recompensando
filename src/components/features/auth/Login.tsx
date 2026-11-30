@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Eye, Heart, Lock, LogIn, Mail, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { supabase } from '@/lib/supabase'
 
 type LoginState = { email: string; password: string }
 
@@ -50,10 +51,27 @@ function MountainLine() {
 export function Login() {
   const navigate = useNavigate()
   const [values, setValues] = useState<LoginState>({ email: '', password: '' })
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    navigate('/?login=ok')
+    setError(null)
+    setSubmitting(true)
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: values.email.trim(),
+      password: values.password,
+    })
+
+    setSubmitting(false)
+
+    if (signInError) {
+      setError(signInError.message)
+      return
+    }
+
+    navigate('/')
   }
 
   return (
@@ -178,12 +196,19 @@ export function Login() {
                 </span>
               </div>
 
+              {error && (
+                <p role="alert" className="mt-4 text-sm font-semibold text-[#FF9B9B]">
+                  {error}
+                </p>
+              )}
+
               <Button
                 type="submit"
+                disabled={submitting}
                 className="!mt-8 !h-auto !w-full !rounded-full !bg-[linear-gradient(180deg,#FFD45E,#E8A90C)] !px-6 !py-4 !text-xl !font-extrabold !text-[#0A1A2B] !shadow-[0_10px_28px_-8px_rgba(255,196,64,0.65)] hover:!brightness-105"
               >
                 <LogIn className="size-6" />
-                Iniciar Sesión
+                {submitting ? 'Iniciando sesión…' : 'Iniciar Sesión'}
               </Button>
             </form>
 
