@@ -132,21 +132,21 @@ insert into rewards (name, cost, icon)
 values ('Tiempo extra de videojuegos', 1000, 'Gamepad2');
 
 insert into participants (id, name, role, trait, participant_type, avatar_url) values
-  ('vermen',    'Vermen',    'Papá',                  'Líder del hogar',       'nuclear', '/photos/vermen.png'),
-  ('diana',     'Diana',     'Mamá',                  'Corazón del hogar',     'nuclear', '/photos/diana.png'),
-  ('samuel',    'Samuel',    'Hijo mayor',            'Disciplina y esfuerzo', 'nuclear', '/photos/samuel.png'),
-  ('daniel',    'Daniel',    'Hijo',                  'Constancia y ayuda',    'nuclear', '/photos/daniel.png'),
-  ('marianita', 'Marianita', 'Hija',                  'Orden y colaboración',  'nuclear', '/photos/mariana.png'),
-  ('capi',      'Capi',      'Perrito de la familia', 'Alegría y compañía',    'nuclear', '/photos/capi.png');
+  ('00000000-0000-4000-8000-000000000001', 'Vermen',    'Papá',                  'Líder del hogar',       'nuclear', '/photos/vermen.png'),
+  ('00000000-0000-4000-8000-000000000002', 'Diana',     'Mamá',                  'Corazón del hogar',     'nuclear', '/photos/diana.png'),
+  ('00000000-0000-4000-8000-000000000003', 'Samuel',    'Hijo mayor',            'Disciplina y esfuerzo', 'nuclear', '/photos/samuel.png'),
+  ('00000000-0000-4000-8000-000000000004', 'Daniel',    'Hijo',                  'Constancia y ayuda',    'nuclear', '/photos/daniel.png'),
+  ('00000000-0000-4000-8000-000000000005', 'Marianita', 'Hija',                  'Orden y colaboración',  'nuclear', '/photos/mariana.png'),
+  ('00000000-0000-4000-8000-000000000006', 'Capi',      'Perrito de la familia', 'Alegría y compañía',    'nuclear', '/photos/capi.png');
 
 insert into participants (id, name, role, trait, participant_type, birth_date, relationship, email, invited_by) values
-  ('primo-luis', 'Luis', 'Familiar', 'Siempre ayuda sin que se lo pidan', 'familiar', '2001-05-14', 'Primo',        'luis@example.com', 'vermen'),
-  ('amiga-ana',  'Ana',  'Amigo',   'Alegría compartida',                'amigo',    '1999-09-02', 'Amiga del cole', 'ana@example.com',  'diana');
+  ('00000000-0000-4000-8000-000000000007', 'Luis', 'Familiar', 'Siempre ayuda sin que se lo pidan', 'familiar', '2001-05-14', 'Primo',        'luis@example.com', '00000000-0000-4000-8000-000000000001'),
+  ('00000000-0000-4000-8000-000000000008', 'Ana',  'Amigo',   'Alegría compartida',                'amigo',    '1999-09-02', 'Amiga del cole', 'ana@example.com',  '00000000-0000-4000-8000-000000000002');
 
 -- Ejemplo de asignación múltiple (30 + 50 = 80 puntos)
 with nueva_asignacion as (
   insert into point_assignments (participant_id)
-  values ('marianita')
+  values ('00000000-0000-4000-8000-000000000005')
   returning id
 )
 insert into point_assignment_items (assignment_id, action_id, points)
