@@ -1,0 +1,296 @@
+# Recompensando — esquema de base de datos
+
+PostgreSQL / Supabase. Diseño normalizado (3FN), práctico y alineado con lo que hoy hace la app: participantes (familia nuclear, familiares y amigos), catálogo de buenas acciones, asignación múltiple de puntos, historial, recompensas e invitaciones.
+
+El SQL ejecutable canónico está en `schema.sql`, en esta misma carpeta. Este documento explica el diseño para compartirlo; los bloques SQL son la referencia, no una segunda fuente de verdad.
+
+## 1. Mapa de relaciones
+
+```mermaid
+erDiagram
+    participants ||--o{ point_assignments : "recibe puntos"
+    participants ||--o{ participants : "invita (invited_by)"
+    participants ||--o{ invitations : "emite"
+    point_assignments ||--|{ point_assignment_items : "contiene"
+    good_actions ||--o{ point_assignment_items : "aparece en"
+```
+
+| Relación | Cardinalidad | Tabla que la resuelve |
+|---|---|---|
+| Participante → asignaciones | 1:N | `point_assignments.participant_id` |
+| Asignación → acciones marcadas | 1:N | `point_assignment_items.assignment_id` |
+| Acción → items de asignación | 1:N | `point_assignment_items.action_id` |
+| Participante ↔ buena acción | N:M | `point_assignments` + `point_assignment_items` |
+| Participante → invitador | 1:N (autorreferencia) | `participants.invited_by` |
+| Participante → invitaciones | 1:N | `invitations.invited_by` |
+
+Una asignación equivale a un clic en «Asignar puntos»: puede contener varias acciones distintas, pero cada acción aparece una sola vez por asignación (`unique (assignment_id, action_id)`).
+
+## 2. Convenciones
+
+- Identificadores `uuid`, excepto `good_actions.id` que es un slug textual (`bed`, `dishes`) para conservar las claves actuales del catálogo.
+- Nombres en `snake_case`; tipos en `camelCase` solo en el código TypeScript.
+- Los puntos **no se guardan** en `participants`: se derivan de `point_assignment_items` mediante vistas. Así no hay dos fuentes de verdad.
+- `points` en cada item es una **foto histórica** del valor de la acción al momento de asignarla. Si el catálogo cambia mañana, el historial no se reescribe.
+- `avatar_url` nulo = la interfaz muestra las iniciales (comportamiento actual).
+
+## 3. Esquema SQL
+
+### 3.1 Tipos
+
+```sql
+create type participant_type as enum ('nuclear', 'familiar', 'amigo');
+create type invitation_status as enum ('pendiente', 'usada', 'expirada');
+```
+
+### 3.2 Participantes
+
+```sql
+create table participants (
+  id uuid primary key default gen_random_uuid(),
+  auth_user_id uuid unique references auth.users(id) on delete set null,
+  name text not null check (length(trim(name)) > 0),
+  role text not null,
+  trait text not null,
+  avatar_url text,
+  participant_type participant_type not null default 'nuclear',
+  birth_date date,
+  relationship text,
+  email text unique check (email is null or email = lower(email)),
+  invited_by uuid references participants(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+comment on column participants.role is 'Etiqueta visible: Papá, Hija, Familiar, Amigo...';
+comment on column participants.trait is 'Frase del perfil: Corazón del hogar, Líder del hogar...';
+comment on column participants.relationship is 'Vínculo en texto libre: Primo, Amiga del cole...';
+```
+
+`auth_user_id` es nullable para los participantes de demostración que hoy viven solo en `localStorage`.
+
+### 3.3 Catálogo de buenas acciones
+
+```sql
+create table good_actions (
+  id text primary key,
+  label text not null,
+  points integer not null check (points > 0),
+  icon text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+```
+
+### 3.4 Asignación de puntos (una selección múltiple = una fila)
+
+```sql
+create table point_assignments (
+  id uuid primary key default gen_random_uuid(),
+  participant_id uuid not null references participants(id) on delete cascade,
+  assigned_by uuid references participants(id) on delete set null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table point_assignment_items (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references point_assignments(id) on delete cascade,
+  action_id text not null references good_actions(id) on delete restrict,
+  points integer not null check (points > 0),
+  created_at timestamptz not null default now(),
+  constraint una_accion_por_asignacion unique (assignment_id, action_id)
+);
+```
+
+### 3.5 Recompensas
+
+```sql
+create table rewards (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  cost integer not null check (cost > 0),
+  icon text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+```
+
+Hoy hay una sola recompensa de ejemplo. El canje no está implementado; cuando se haga, se añadirá `reward_redemptions` apuntando a `rewards` y `participants`.
+
+### 3.6 Invitaciones
+
+```sql
+create table invitations (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  participant_type participant_type not null
+    check (participant_type in ('familiar', 'amigo')),
+  invited_by uuid not null references participants(id) on delete cascade,
+  email text,
+  status invitation_status not null default 'pendiente',
+  expires_at timestamptz,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+```
+
+Sustituye al código mock `7K4P9` cuando se conecte Supabase. El alta de familiares y amigos ya usa ese código en la interfaz.
+
+### 3.7 Índices
+
+```sql
+create index participants_type_idx on participants (participant_type);
+create index participants_invited_by_idx on participants (invited_by);
+create index assignments_participant_created_idx
+  on point_assignments (participant_id, created_at desc);
+create index assignment_items_assignment_idx on point_assignment_items (assignment_id);
+create index assignment_items_action_idx on point_assignment_items (action_id);
+create index invitations_status_idx on invitations (status);
+```
+
+Los `unique` de `email` y `code` ya crean sus propios índices.
+
+### 3.8 Vistas (lo que consume la interfaz)
+
+```sql
+create view participant_points as
+select p.id as participant_id,
+       coalesce(sum(i.points), 0)::integer as total_points,
+       count(distinct a.id)::integer as assignment_count
+from participants p
+left join point_assignments a on a.participant_id = p.id
+left join point_assignment_items i on i.assignment_id = a.id
+group by p.id;
+
+create view participant_history as
+select a.participant_id,
+       a.id as assignment_id,
+       g.label as action,
+       g.icon,
+       i.points,
+       i.created_at::date as date
+from point_assignment_items i
+join point_assignments a on a.id = i.assignment_id
+join good_actions g on g.id = i.action_id;
+
+create view participant_monthly_totals as
+select participant_id,
+       date_trunc('month', date)::date as month,
+       sum(points)::integer as total_points
+from participant_history
+group by participant_id, date_trunc('month', date);
+```
+
+Correspondencia con la UI:
+
+| Pantalla | Origen de datos |
+|---|---|
+| Grilla de participantes | `participants` + `participant_points` |
+| «Mis Puntos» / «Puntos actuales» | `participant_points.total_points` |
+| «Total del mes» | `participant_monthly_totals` |
+| «Historial de puntos» | `participant_history` |
+| Panel «Agregar Puntos» | `good_actions` + alta en `point_assignments`/`items` |
+| «Próxima recompensa» | `rewards` |
+
+### 3.9 Datos semilla
+
+```sql
+insert into good_actions (id, label, points, icon) values
+  ('bed',      'Tendió su cama',                     30, 'BedDouble'),
+  ('laundry',  'Ayudó con la lavadora',              40, 'WashingMachine'),
+  ('dishes',   'Lavó los platos después de la cena', 50, 'Utensils'),
+  ('sweep',    'Barrió o aseó un espacio',           40, 'Paintbrush'),
+  ('trash',    'Sacó la basura',                     30, 'Trash2'),
+  ('homework', 'Realizó sus tareas a tiempo',       100, 'BookOpen'),
+  ('plants',   'Cuidó las plantas',                  30, 'Sprout'),
+  ('family',   'Ayudó a un familiar',                50, 'Users'),
+  ('respect',  'Mostró respeto y buena actitud',    50, 'Heart');
+
+insert into rewards (name, cost, icon)
+values ('Tiempo extra de videojuegos', 1000, 'Gamepad2');
+
+insert into participants (id, name, role, trait, participant_type, avatar_url) values
+  ('vermen',    'Vermen',    'Papá',                  'Líder del hogar',       'nuclear', '/photos/vermen.png'),
+  ('diana',     'Diana',     'Mamá',                  'Corazón del hogar',     'nuclear', '/photos/diana.png'),
+  ('samuel',    'Samuel',    'Hijo mayor',            'Disciplina y esfuerzo', 'nuclear', '/photos/samuel.png'),
+  ('daniel',    'Daniel',    'Hijo',                  'Constancia y ayuda',    'nuclear', '/photos/daniel.png'),
+  ('marianita', 'Marianita', 'Hija',                  'Orden y colaboración',  'nuclear', '/photos/mariana.png'),
+  ('capi',      'Capi',      'Perrito de la familia', 'Alegría y compañía',    'nuclear', '/photos/capi.png');
+
+insert into participants (id, name, role, trait, participant_type, birth_date, relationship, email, invited_by) values
+  ('primo-luis', 'Luis', 'Familiar', 'Siempre ayuda sin que se lo pidan', 'familiar', '2001-05-14', 'Primo',        'luis@example.com', 'vermen'),
+  ('amiga-ana',  'Ana',  'Amigo',   'Alegría compartida',                'amigo',    '1999-09-02', 'Amiga del cole', 'ana@example.com',  'diana');
+```
+
+Los puntos iniciales de demostración (1250, 1180, etc.) y el historial de ejemplo se cargan como filas reales de `point_assignments` + `point_assignment_items` en la migración. No se guardan como columnas sueltas.
+
+Ejemplo de una asignación múltiple:
+
+```sql
+with nueva_asignacion as (
+  insert into point_assignments (participant_id)
+  values ('marianita')
+  returning id
+)
+insert into point_assignment_items (assignment_id, action_id, points)
+select id, action_id, points
+from nueva_asignacion,
+     (values ('bed', 30), ('dishes', 50)) as seleccion(action_id, points);
+```
+
+### 3.10 Seguridad (RLS)
+
+```sql
+alter table participants enable row level security;
+alter table good_actions enable row level security;
+alter table point_assignments enable row level security;
+alter table point_assignment_items enable row level security;
+alter table rewards enable row level security;
+alter table invitations enable row level security;
+
+create policy "leer participantes" on participants
+  for select to authenticated using (true);
+
+create policy "leer catálogos" on good_actions
+  for select to authenticated using (true);
+
+create policy "leer recompensas" on rewards
+  for select to authenticated using (true);
+
+create policy "registrar asignaciones" on point_assignments
+  for insert to authenticated with check (true);
+
+create policy "registrar items" on point_assignment_items
+  for insert to authenticated with check (true);
+```
+
+Las escrituras en catálogos, participantes e invitaciones quedan para el rol de servicio hasta que exista un control de roles de verdad.
+
+## 4. Tercera forma normal
+
+- **1FN:** sin listas ni arreglos en columnas. El historial, que hoy es `history: PointsEntry[]` en TypeScript, son filas en `point_assignment_items`.
+- **2FN:** las claves son simples (`uuid` o slug) y cada columna depende de toda la clave.
+- **3FN:** no hay dependencias transitivas. `label`, `icon` y `points` del catálogo viven una sola vez en `good_actions`; los totales se calculan en vistas en lugar de duplicarse en columnas.
+- `points` en `point_assignment_items` no rompe la 3FN: es el valor otorgado en ese evento, un dato histórico distinto del valor vigente del catálogo.
+
+## 5. Correspondencia con el código actual
+
+| Código | Base de datos |
+|---|---|
+| `Member` (`src/types/family.ts`) | `participants` + `participant_points` + `participant_history` |
+| `GoodAction` | `good_actions` |
+| `Reward` | `rewards` |
+| `PointsEntry` | vista `participant_history` |
+| `invitationCode` (`7K4P9`) | `invitations` |
+| `recompensando:participantes:v1` (localStorage) | tablas anteriores; se elimina al migrar |
+| Selección múltiple del panel | `point_assignments` + `point_assignment_items` |
+
+## 6. Decisiones y alcance
+
+- **Sí:** una tabla de participantes con `participant_type`; no dos tablas separadas para familia y amigos.
+- **Sí:** M:N entre participantes y buenas acciones resuelta con una tabla de unión con atributos.
+- **Sí:** totales calculados, nunca duplicados.
+- **No:** tabla de canje de recompensas todavía (no está implementado en la app).
+- **No:** grafo de parentesco entre participantes; el texto `relationship` cubre lo que hoy se muestra.
+- **No:** columna `points` en `participants`; sería una segunda fuente de verdad.

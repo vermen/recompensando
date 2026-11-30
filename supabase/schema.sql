@@ -1,19 +1,178 @@
--- Referencia para el futuro spec de Supabase. No se ejecuta en esta app.
--- Equivalencia: los campos camelCase de src/types/family.ts pasan a snake_case.
+-- Recompensando — esquema ejecutable (PostgreSQL / Supabase)
+-- Diseño, cardinalidad y 3FN: ver README.md en esta misma carpeta.
+-- Los puntos se derivan de los items de asignación; no se guardan en participants.
 
+-- Tipos
 create type participant_type as enum ('nuclear', 'familiar', 'amigo');
+create type invitation_status as enum ('pendiente', 'usada', 'expirada');
 
+-- Participantes
 create table participants (
   id uuid primary key default gen_random_uuid(),
-  name text not null,
+  auth_user_id uuid unique references auth.users(id) on delete set null,
+  name text not null check (length(trim(name)) > 0),
   role text not null,
   trait text not null,
-  avatar text,
-  points integer not null default 0,
-  type participant_type not null default 'nuclear',
+  avatar_url text,
+  participant_type participant_type not null default 'nuclear',
   birth_date date,
   relationship text,
-  email text unique,
-  invited_by uuid references participants(id),
+  email text unique check (email is null or email = lower(email)),
+  invited_by uuid references participants(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+comment on column participants.role is 'Etiqueta visible: Papá, Hija, Familiar, Amigo...';
+comment on column participants.trait is 'Frase del perfil: Corazón del hogar, Líder del hogar...';
+comment on column participants.relationship is 'Vínculo en texto libre: Primo, Amiga del cole...';
+
+-- Catálogo de buenas acciones
+create table good_actions (
+  id text primary key,
+  label text not null,
+  points integer not null check (points > 0),
+  icon text not null,
+  active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+-- Asignación múltiple de puntos (una fila por clic en «Asignar puntos»)
+create table point_assignments (
+  id uuid primary key default gen_random_uuid(),
+  participant_id uuid not null references participants(id) on delete cascade,
+  assigned_by uuid references participants(id) on delete set null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table point_assignment_items (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references point_assignments(id) on delete cascade,
+  action_id text not null references good_actions(id) on delete restrict,
+  points integer not null check (points > 0),
+  created_at timestamptz not null default now(),
+  constraint una_accion_por_asignacion unique (assignment_id, action_id)
+);
+
+-- Recompensas (el canje aún no está implementado en la app)
+create table rewards (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  cost integer not null check (cost > 0),
+  icon text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Invitaciones (sustituye al código mock 7K4P9)
+create table invitations (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  participant_type participant_type not null
+    check (participant_type in ('familiar', 'amigo')),
+  invited_by uuid not null references participants(id) on delete cascade,
+  email text,
+  status invitation_status not null default 'pendiente',
+  expires_at timestamptz,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- Índices
+create index participants_type_idx on participants (participant_type);
+create index participants_invited_by_idx on participants (invited_by);
+create index assignments_participant_created_idx
+  on point_assignments (participant_id, created_at desc);
+create index assignment_items_assignment_idx on point_assignment_items (assignment_id);
+create index assignment_items_action_idx on point_assignment_items (action_id);
+create index invitations_status_idx on invitations (status);
+
+-- Vistas que consume la interfaz
+create view participant_points as
+select p.id as participant_id,
+       coalesce(sum(i.points), 0)::integer as total_points,
+       count(distinct a.id)::integer as assignment_count
+from participants p
+left join point_assignments a on a.participant_id = p.id
+left join point_assignment_items i on i.assignment_id = a.id
+group by p.id;
+
+create view participant_history as
+select a.participant_id,
+       a.id as assignment_id,
+       g.label as action,
+       g.icon,
+       i.points,
+       i.created_at::date as date
+from point_assignment_items i
+join point_assignments a on a.id = i.assignment_id
+join good_actions g on g.id = i.action_id;
+
+create view participant_monthly_totals as
+select participant_id,
+       date_trunc('month', date)::date as month,
+       sum(points)::integer as total_points
+from participant_history
+group by participant_id, date_trunc('month', date);
+
+-- Datos semilla
+insert into good_actions (id, label, points, icon) values
+  ('bed',      'Tendió su cama',                     30, 'BedDouble'),
+  ('laundry',  'Ayudó con la lavadora',              40, 'WashingMachine'),
+  ('dishes',   'Lavó los platos después de la cena', 50, 'Utensils'),
+  ('sweep',    'Barrió o aseó un espacio',           40, 'Paintbrush'),
+  ('trash',    'Sacó la basura',                     30, 'Trash2'),
+  ('homework', 'Realizó sus tareas a tiempo',       100, 'BookOpen'),
+  ('plants',   'Cuidó las plantas',                  30, 'Sprout'),
+  ('family',   'Ayudó a un familiar',                50, 'Users'),
+  ('respect',  'Mostró respeto y buena actitud',    50, 'Heart');
+
+insert into rewards (name, cost, icon)
+values ('Tiempo extra de videojuegos', 1000, 'Gamepad2');
+
+insert into participants (id, name, role, trait, participant_type, avatar_url) values
+  ('vermen',    'Vermen',    'Papá',                  'Líder del hogar',       'nuclear', '/photos/vermen.png'),
+  ('diana',     'Diana',     'Mamá',                  'Corazón del hogar',     'nuclear', '/photos/diana.png'),
+  ('samuel',    'Samuel',    'Hijo mayor',            'Disciplina y esfuerzo', 'nuclear', '/photos/samuel.png'),
+  ('daniel',    'Daniel',    'Hijo',                  'Constancia y ayuda',    'nuclear', '/photos/daniel.png'),
+  ('marianita', 'Marianita', 'Hija',                  'Orden y colaboración',  'nuclear', '/photos/mariana.png'),
+  ('capi',      'Capi',      'Perrito de la familia', 'Alegría y compañía',    'nuclear', '/photos/capi.png');
+
+insert into participants (id, name, role, trait, participant_type, birth_date, relationship, email, invited_by) values
+  ('primo-luis', 'Luis', 'Familiar', 'Siempre ayuda sin que se lo pidan', 'familiar', '2001-05-14', 'Primo',        'luis@example.com', 'vermen'),
+  ('amiga-ana',  'Ana',  'Amigo',   'Alegría compartida',                'amigo',    '1999-09-02', 'Amiga del cole', 'ana@example.com',  'diana');
+
+-- Ejemplo de asignación múltiple (30 + 50 = 80 puntos)
+with nueva_asignacion as (
+  insert into point_assignments (participant_id)
+  values ('marianita')
+  returning id
+)
+insert into point_assignment_items (assignment_id, action_id, points)
+select id, action_id, points
+from nueva_asignacion,
+     (values ('bed', 30), ('dishes', 50)) as seleccion(action_id, points);
+
+-- Seguridad (RLS)
+alter table participants enable row level security;
+alter table good_actions enable row level security;
+alter table point_assignments enable row level security;
+alter table point_assignment_items enable row level security;
+alter table rewards enable row level security;
+alter table invitations enable row level security;
+
+create policy "leer participantes" on participants
+  for select to authenticated using (true);
+
+create policy "leer catálogos" on good_actions
+  for select to authenticated using (true);
+
+create policy "leer recompensas" on rewards
+  for select to authenticated using (true);
+
+create policy "registrar asignaciones" on point_assignments
+  for insert to authenticated with check (true);
+
+create policy "registrar items" on point_assignment_items
+  for insert to authenticated with check (true);

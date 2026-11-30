@@ -1,6 +1,6 @@
 # familayala
 
-React 19 + Vite 8 + TypeScript 6 SPA. No backend, no router, no test framework.
+React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing SPA con React Router v7 (Data mode). No test framework.
 
 ## Commands
 
@@ -10,15 +10,17 @@ React 19 + Vite 8 + TypeScript 6 SPA. No backend, no router, no test framework.
 
 ## Toolchain quirks
 
-- Entry chain: `index.html` -> `src/main.tsx` -> `src/App.tsx`. All UI is in `src/App.tsx` and `src/App.css`; there are no pages, routes, or feature folders.
-- `src/App.tsx` references `<use href="/icons.svg#...">`, so `public/icons.svg` must stay at that root-absolute URL.
+- Entry chain: `index.html` -> `src/main.tsx` -> `src/router.tsx` -> componentes en `src/components/features/`. `src/App.tsx` quedó sin uso y no existe `App.css`.
+- `public/icons.svg` y `public/favicon.svg` deben quedarse en la raíz de `public/`; `index.html` referencia `/favicon.svg`.
 - React Compiler is enabled in `vite.config.ts` via `babel({ presets: [reactCompilerPreset()] })` placed after `react()`, not via plugin-react options. Do not add a second Babel/React transform.
+- `resolve.dedupe` en `vite.config.ts` incluye `react-router`: sin él, el build de producción duplica React Router y los hooks fallan fuera de `<Router>`.
 - `tsconfig.json` is a solution file (`files: []`). Compiler options live in `tsconfig.app.json` and `tsconfig.node.json`; editing the root file changes nothing.
 - Both child configs set `verbatimModuleSyntax`, `erasableSyntaxOnly`, `allowImportingTsExtensions`, `noUnusedLocals` and `noUnusedParameters`. Use `import type` for types, avoid enums/namespaces/parameter properties, keep `.tsx` extensions in imports (see `src/main.tsx`), and remove unused symbols or the build fails.
 
 ## Spec-driven workflow
 
-- Use `/spec` to write specs and `/spec-impl` to implement them. Both are skills in `.agents/skills/`, hidden from auto-discovery by `disable-model-invocation: true`; load them with the `skill` tool using IDs `spec` / `spec-impl`, or mention `@spec` / `@spec-impl`. They are vendored from `Klerith/fernando-skills` per `skills-lock.json`; update from source rather than hand-editing.
+- Use `/spec` to write specs and `/spec-impl` to implement them. Both are skills in `.agents/skills/`, hidden from auto-discovery by `disable-model-invocation: true`; load them with the `skill` tool using IDs `spec` / `spec-impl`, or mention `@spec` / `@spec-impl`. Se vendorizan desde `Klerith/fernando-skills`; actualizar desde esa fuente, no a mano.
+- Las skills `supabase` y `supabase-postgres-best-practices` también están en `.agents/skills/`; se instalaron con `npx skills add supabase/agent-skills`. `skills-lock.json` registra **dos orígenes**: `Klerith/fernando-skills` y `supabase/agent-skills`. Actualizar cada una desde su repo. Cargar `supabase-postgres-best-practices` antes de escribir o cambiar SQL/DDL, y `supabase` para Auth, RLS, CLI y MCP.
 - Their inline shell context blocks (`date +%F`, `ls specs/`) and `$ARGUMENTS` are Claude Code syntax that OpenCode does not expand. Obtain the date, the `specs/` listing and the feature description yourself before following the phases.
 - Specs live at `specs/NN-slug.md`. `specs/.spec-config.yml` controls `AutoCreateBranch` (default `true`) and `AutoCommitSteps` (default `false`). `/spec` saves only `Borrador`/`Draft`; `/spec-impl` refuses any state that does not mean approved and creates branch `spec-NN-slug`.
 - Use `@spec-verifier <spec-path>` to audit acceptance criteria against code and mockups. It is a subagent at `.opencode/agents/spec-verifier.md`; it gathers evidence and never commits.
@@ -28,3 +30,22 @@ React 19 + Vite 8 + TypeScript 6 SPA. No backend, no router, no test framework.
 
 - **Playwright**: every screenshot, snapshot, console log and trace must land in `.playwright-mcp/`. Enforced by `--output-dir .playwright-mcp` in the global `~/.config/opencode/opencode.jsonc`; the folder is gitignored. Do not write Playwright artifacts elsewhere.
 - **Context7**: use it to keep framework documentation current instead of relying on training data.
+- **Supabase**: MCP remoto en `opencode.json` (raíz) con OAuth, `features=docs,database` y `read_only=true`. Tools disponibles: `execute_sql`, `list_tables`, `list_migrations`, `list_extensions` y `search_docs`. Antes de cualquier DDL, inspeccionar con `list_tables` y cargar `supabase-postgres-best-practices`. Quitar `read_only` solo para aplicar migraciones. Nunca commitear credenciales; `service_role` jamás en el frontend.
+
+## Estado del proyecto
+
+- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos.
+- La grilla muestra participantes nucleares, familiares y amigos. «Agregar Puntos» permite marcar varias buenas acciones y asignar la suma. Cabecera y totales del reporte se derivan del participante seleccionado.
+- Persistencia actual: `localStorage` con `recompensando:participantes:v1`. Supabase aún no está conectado a la app.
+- UI con shadcn/ui en `src/components/ui/` y `components.json`. No activar los bloques shadcn del dashboard de Supabase: ya existen esos componentes.
+
+## Base de datos
+
+- Diseño, cardinalidad y 3FN: `supabase/README.md`. Referencia adjunta como `db` en `opencode.json`.
+- SQL ejecutable canónico: `supabase/schema.sql`. Un solo SQL de verdad; el `.md` es para compartir.
+- El esquema modela `participants`, `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations`. Los puntos y el historial se derivan de vistas, no se duplican en columnas.
+
+## Config local de OpenCode
+
+- `opencode.json` en la raíz usa sintaxis V2: `commands`, `references` y `mcp.servers`. No usar las formas deprecadas `command`, `permission` ni `mcp.<nombre>`.
+- La config global `~/.config/opencode/opencode.jsonc` conserva `context7` y `playwright`; la config del proyecto se fusiona con ella.
