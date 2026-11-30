@@ -1,6 +1,6 @@
 # SPEC 07 — Crear la tabla participants en Supabase
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 05, SPEC 06
 > **Fecha:** 2026-11-29
 > **Objetivo:** Crear la primera tabla real de Recompensando en Supabase, `participants`, con su enum, índices, RLS y los ocho participantes de ejemplo.
@@ -71,16 +71,16 @@ UUID fijos de la semilla: `...0001` Vermen, `...0002` Diana, `...0003` Samuel, `
 
 ## Criterios de aceptación
 
-- [ ] Existe el tipo `participant_type` con tres valores.
-- [ ] Existe `public.participants` con `id` uuid PK y `auth_user_id` nullable hacia `auth.users`.
-- [ ] Existen los índices `participants_type_idx` y `participants_invited_by_idx`.
-- [ ] RLS está habilitado y la política `leer participantes` permite `select` a `authenticated`.
-- [ ] La tabla tiene exactamente 8 filas.
-- [ ] Los IDs son UUID válidos y `invited_by` referencia a Vermen y Diana.
-- [ ] Los correos de Luis y Ana son `luis@example.com` y `ana@example.com`.
-- [ ] No existen otras tablas, vistas ni filas de catálogo creadas por esta spec.
-- [ ] `opencode.json` terminó con `read_only=true`.
-- [ ] `supabase/schema.sql` ya no contiene ids de texto en la semilla.
+- [x] Existe el tipo `participant_type` con tres valores.
+- [x] Existe `public.participants` con `id` uuid PK y `auth_user_id` nullable hacia `auth.users`.
+- [x] Existen los índices `participants_type_idx` y `participants_invited_by_idx`.
+- [x] RLS está habilitado y la política `leer participantes` permite `select` a `authenticated`.
+- [x] La tabla tiene exactamente 8 filas.
+- [x] Los IDs son UUID válidos y `invited_by` referencia a Vermen y Diana.
+- [x] Los correos de Luis y Ana son `luis@example.com` y `ana@example.com`.
+- [x] No existen otras tablas, vistas ni filas de catálogo creadas por esta spec.
+- [x] `opencode.json` terminó con `read_only=true`.
+- [x] `supabase/schema.sql` ya no contiene ids de texto en la semilla.
 
 ## Decisiones
 

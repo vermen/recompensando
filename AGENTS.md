@@ -34,7 +34,7 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 
 ## Estado del proyecto
 
-- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos.
+- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos, 07 tabla `participants` en Supabase.
 - La grilla muestra participantes nucleares, familiares y amigos. «Agregar Puntos» permite marcar varias buenas acciones y asignar la suma. Cabecera y totales del reporte se derivan del participante seleccionado.
 - Persistencia actual: `localStorage` con `recompensando:participantes:v1`. Supabase aún no está conectado a la app.
 - UI con shadcn/ui en `src/components/ui/` y `components.json`. No activar los bloques shadcn del dashboard de Supabase: ya existen esos componentes.
@@ -42,7 +42,9 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 ## Base de datos
 
 - Diseño, cardinalidad y 3FN: `supabase/README.md`. Referencia adjunta como `db` en `opencode.json`.
-- SQL ejecutable canónico: `supabase/schema.sql`. Un solo SQL de verdad; el `.md` es para compartir.
+- Cambios aplicados: `supabase/migrations/` es la fuente de verdad del historial; no editar ni borrar una migración ya aplicada. Para revertir, crear una migración compensatoria con timestamp posterior.
+- `supabase/schema.sql` describe el estado objetivo completo; no se ejecuta directamente. El `.md` es para compartir el diseño.
+- `supabase/config.toml` fija `project_id` y Postgres 17. CLI local vía `npx supabase start`, `npx supabase migration up`, `npx supabase db reset`; el CLI actúa sobre local, el remoto se cambia con el MCP alternando `read_only`.
 - El esquema modela `participants`, `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations`. Los puntos y el historial se derivan de vistas, no se duplican en columnas.
 
 ## Config local de OpenCode

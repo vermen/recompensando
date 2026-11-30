@@ -2,7 +2,7 @@
 
 PostgreSQL / Supabase. Diseño normalizado (3FN), práctico y alineado con lo que hoy hace la app: participantes (familia nuclear, familiares y amigos), catálogo de buenas acciones, asignación múltiple de puntos, historial, recompensas e invitaciones.
 
-El SQL ejecutable canónico está en `schema.sql`, en esta misma carpeta. Este documento explica el diseño para compartirlo; los bloques SQL son la referencia, no una segunda fuente de verdad.
+Los cambios ya aplicados están en `migrations/` y son la fuente de verdad del historial. `schema.sql` describe el estado objetivo completo (diseño) y no se ejecuta directamente. Este documento explica el diseño para compartirlo; los bloques SQL son la referencia, no una segunda fuente de verdad.
 
 ## 1. Mapa de relaciones
 
@@ -294,3 +294,23 @@ Las escrituras en catálogos, participantes e invitaciones quedan para el rol de
 - **No:** tabla de canje de recompensas todavía (no está implementado en la app).
 - **No:** grafo de parentesco entre participantes; el texto `relationship` cubre lo que hoy se muestra.
 - **No:** columna `points` en `participants`; sería una segunda fuente de verdad.
+
+## 7. Migraciones versionadas
+
+- `migrations/20261130040125_create_participants_table.sql` reproduce la migración ya aplicada en el proyecto remoto (SPEC 07): enum, tabla, índices, RLS, política de lectura y ocho participantes semilla.
+- El remoto también registró dos migraciones temporales (`create_policias_test_table` y `drop_policias_test_table`), ya revertidas; no se versionan porque no dejan estado en la BD.
+- `config.toml` fija `project_id` y la versión mayor de Postgres (17, verificada con `show server_version`).
+
+Flujo local (requiere Docker y CLI de Supabase; no instalada globalmente en este equipo):
+
+```bash
+npx supabase start          # stack local
+npx supabase migration up   # aplica migrations/ pendientes
+npx supabase db reset       # reconstruye la BD local desde cero
+```
+
+El CLI actúa sobre la BD local. Para cambiar el proyecto remoto se usa el MCP alternando `read_only` en `opencode.json` y restaurándolo al terminar. Nunca guardar contraseñas ni `service_role` en el repo.
+
+**Rollback:** no editar ni borrar una migración aplicada. Crear una nueva con un timestamp posterior que compense el cambio (por ejemplo, `drop policy`, `drop table participants`, `drop type participant_type`) y aplicarla por el mismo canal. Así el historial sigue siendo auditable y se puede volver al estado anterior.
+
+**Desviación conocida:** la fila semilla aplicada usa `Vermen Rainer`; `schema.sql` y el mock de `src/data/family.ts` usan `Vermen`. Se alineará cuando el frontend migre a Supabase.
