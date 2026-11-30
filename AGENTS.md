@@ -44,7 +44,7 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 - Diseño, cardinalidad y 3FN: `supabase/README.md`. Referencia adjunta como `db` en `opencode.json`.
 - Cambios aplicados: `supabase/migrations/` es la fuente de verdad del historial; no editar ni borrar una migración ya aplicada. Para revertir, crear una migración compensatoria con timestamp posterior.
 - `supabase/schema.sql` describe el estado objetivo completo; no se ejecuta directamente. El `.md` es para compartir el diseño.
-- `supabase/config.toml` fija `project_id` y Postgres 17. CLI local vía `npx supabase start`, `npx supabase migration up`, `npx supabase db reset`; el CLI actúa sobre local, el remoto se cambia con el MCP alternando `read_only`.
+- `supabase/config.toml` fija `project_id` y Postgres 17. CLI v3 verificado en 3.4.0 vía `npx supabase`: local por defecto (`start`, `migration up`, `db reset`, `migration down --last 1`); para hosted requiere `--remote` y `--yes`. El remoto de este repo se cambia con el MCP alternando `read_only`.
 - El esquema modela `participants`, `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations`. Los puntos y el historial se derivan de vistas, no se duplican en columnas.
 
 ## Config local de OpenCode

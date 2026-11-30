@@ -301,7 +301,7 @@ Las escrituras en catálogos, participantes e invitaciones quedan para el rol de
 - El remoto también registró dos migraciones temporales (`create_policias_test_table` y `drop_policias_test_table`), ya revertidas; no se versionan porque no dejan estado en la BD.
 - `config.toml` fija `project_id` y la versión mayor de Postgres (17, verificada con `show server_version`).
 
-Flujo local (requiere Docker y CLI de Supabase; no instalada globalmente en este equipo):
+Flujo local (requiere Docker; CLI verificado en v3.4.0 vía `npx supabase@latest`, no instalada globalmente):
 
 ```bash
 npx supabase start          # stack local
@@ -309,8 +309,8 @@ npx supabase migration up   # aplica migrations/ pendientes
 npx supabase db reset       # reconstruye la BD local desde cero
 ```
 
-El CLI actúa sobre la BD local. Para cambiar el proyecto remoto se usa el MCP alternando `read_only` en `opencode.json` y restaurándolo al terminar. Nunca guardar contraseñas ni `service_role` en el repo.
+El CLI v3 apunta a la BD local por defecto; para hosted se requiere `--remote` y confirmación (`--yes`). Para cambiar el proyecto remoto desde este repo se usa el MCP alternando `read_only` en `opencode.json` y restaurándolo al terminar. Nunca guardar contraseñas ni `service_role` en el repo.
 
-**Rollback:** no editar ni borrar una migración aplicada. Crear una nueva con un timestamp posterior que compense el cambio (por ejemplo, `drop policy`, `drop table participants`, `drop type participant_type`) y aplicarla por el mismo canal. Así el historial sigue siendo auditable y se puede volver al estado anterior.
+**Rollback:** no editar ni borrar una migración aplicada. Crear una nueva con un timestamp posterior que compense el cambio (por ejemplo, `drop policy`, `drop table participants`, `drop type participant_type`) y aplicarla por el mismo canal. Así el historial sigue siendo auditable y se puede volver al estado anterior. El CLI v3 también ofrece `npx supabase migration down --last 1` (local por defecto, `--remote` para hosted) para resetear a una versión anterior; usarlo con cuidado porque altera el historial aplicado.
 
 **Desviación conocida:** la fila semilla aplicada usa `Vermen Rainer`; `schema.sql` y el mock de `src/data/family.ts` usan `Vermen`. Se alineará cuando el frontend migre a Supabase.
