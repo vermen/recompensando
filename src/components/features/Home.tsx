@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Award, ChevronDown, UserPlus } from 'lucide-react'
-import { useSearchParams } from 'react-router'
+import { Award, ChevronDown, LogOut, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
+import { useAuthSession } from '@/hooks/useAuthSession.tsx'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
@@ -17,19 +17,12 @@ export function Home() {
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const reportMember =
     selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
-  const [searchParams] = useSearchParams()
-  const loginNotice = searchParams.get('login') === 'ok'
+  const { user, signOut } = useAuthSession()
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
       <div className="absolute inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/50 to-ink" />
-
-      {loginNotice && (
-        <p className="relative z-20 mx-auto mt-4 w-fit rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
-          Sesión iniciada (demo)
-        </p>
-      )}
 
       <header className="relative z-10 mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-10">
         <div className="flex items-center gap-4 sm:gap-6">
@@ -69,6 +62,20 @@ export function Home() {
             <UserPlus className="size-5" />
             Unirme con invitación
           </Button>
+
+          <div className="flex flex-col items-end gap-1">
+            <span className="max-w-[220px] truncate text-xs font-semibold text-white/80">
+              {user?.email ?? 'Invitado'}
+            </span>
+            <Button
+              variant="ghost"
+              onClick={signOut}
+              className="flex h-auto items-center gap-2 px-2 py-1 text-sm font-bold text-gold hover:text-white"
+            >
+              <LogOut className="size-4" />
+              Cerrar sesión
+            </Button>
+          </div>
         </div>
       </header>
 
