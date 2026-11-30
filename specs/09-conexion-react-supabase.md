@@ -1,6 +1,6 @@
 # SPEC 09 — Conexión de React con Supabase y login real
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 03, SPEC 07, SPEC 08
 > **Fecha:** 2026-11-30
 > **Objetivo:** Sustituir el login demo por autenticación real contra Supabase Auth, mantener la sesión en el cliente y leer los participantes desde Supabase, conservando puntos e historial en `localStorage`.
@@ -14,7 +14,7 @@ Las specs 03 y 04 dejaron el login y la activación como mocks, y la SPEC 08 cre
 **Incluye:**
 
 - Instalar `@supabase/supabase-js` con su lockfile.
-- Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, con `.env.template` versionado y `.env.local` ignorado por git.
+- Variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, con `.env.template` versionado y `.env` ignorado por git.
 - Cliente de Supabase en `src/lib/supabase.ts` con sesión persistente, renovación automática y detección de sesión en la URL.
 - Estado de sesión reactivo con `getSession()` y `onAuthStateChange`, disponible desde `src/main.tsx`.
 - `Login.tsx` con `signInWithPassword`, mensaje de error y navegación a `/` solo cuando la sesión es válida.
@@ -73,11 +73,11 @@ export const supabase = createClient(
 )
 ```
 
-Variables de entorno: `VITE_SUPABASE_URL=https://shdfxiuosajwsgbkypok.supabase.co` y la publishable key real en `.env.local`. `.env.template` solo contiene los nombres y placeholders.
+Variables de entorno: `VITE_SUPABASE_URL=https://shdfxiuosajwsgbkypok.supabase.co` y la publishable key real en `.env`. `.env.template` solo contiene los nombres y placeholders.
 
 ## Plan de implementación
 
-1. Instalar `@supabase/supabase-js`, crear `.env.template` y `.env.local` con los valores reales, y verificar `npm run build`.
+1. Instalar `@supabase/supabase-js`, crear `.env.template` y `.env` con los valores reales, y verificar `npm run build`.
 2. Crear `src/lib/supabase.ts` con el cliente y las opciones de auth; verificar build.
 3. Crear el estado de sesión (`src/hooks/useAuthSession.ts`) con `getSession()` y `onAuthStateChange`, y montarlo desde `src/main.tsx`; verificar build.
 4. Sustituir `handleSubmit` de `Login.tsx` por `supabase.auth.signInWithPassword`, con estado de error y navegación a `/` solo tras éxito; verificar en navegador credenciales válidas e inválidas.
@@ -87,31 +87,32 @@ Variables de entorno: `VITE_SUPABASE_URL=https://shdfxiuosajwsgbkypok.supabase.c
 
 ## Criterios de aceptación
 
-- [ ] `@supabase/supabase-js` está en `package.json` y `package-lock.json`.
-- [ ] Existe `.env.template` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` sin valores reales.
-- [ ] Existe `.env.local` con la URL y la publishable key reales, y `git check-ignore .env.local` lo confirma.
-- [ ] No aparece ninguna clave `sb_secret_`, `service_role` ni JWT `eyJ` en archivos versionados.
-- [ ] `src/lib/supabase.ts` exporta el cliente con `persistSession`, `autoRefreshToken` y `detectSessionInUrl` en `true`.
-- [ ] La sesión se obtiene con `getSession()` y se actualiza con `onAuthStateChange`.
-- [ ] Con credenciales válidas, `/login` navega a `/` sin errores en consola.
-- [ ] Con contraseña incorrecta aparece un mensaje de error y la app permanece en `/login`.
-- [ ] La sesión sobrevive a una recarga de la página.
-- [ ] Sin sesión, `/` redirige a `/login`; con sesión, `/login` redirige a `/`.
-- [ ] `/activar-cuenta` sigue accesible sin sesión.
-- [ ] La home muestra exactamente 8 participantes leídos de `public.participants`, con sus UUID.
-- [ ] Ya no aparece el banner «Sesión iniciada (demo)» ni el parámetro `?login=ok`.
-- [ ] La home muestra el correo del usuario y permite cerrar sesión; tras logout vuelve a `/login`.
-- [ ] Asignar puntos sigue actualizando puntos e historial y persiste tras recargar mediante `localStorage`.
-- [ ] No se modificó ningún archivo de `supabase/migrations/` ni el esquema remoto.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
-- [ ] Capturas, snapshots y logs están en `.playwright-mcp/`.
+- [x] `@supabase/supabase-js` está en `package.json` y `package-lock.json`.
+- [x] Existe `.env.template` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` sin valores reales.
+- [x] Existe `.env` con la URL y la publishable key reales, y `git check-ignore .env` lo confirma.
+- [x] No aparece ninguna clave `sb_secret_`, `service_role` ni JWT `eyJ` en archivos versionados.
+- [x] `src/lib/supabase.ts` exporta el cliente con `persistSession`, `autoRefreshToken` y `detectSessionInUrl` en `true`.
+- [x] La sesión se obtiene con `getSession()` y se actualiza con `onAuthStateChange`.
+- [x] Con credenciales válidas, `/login` navega a `/` sin errores en consola.
+- [x] Con contraseña incorrecta aparece un mensaje de error y la app permanece en `/login`.
+- [x] La sesión sobrevive a una recarga de la página.
+- [x] Sin sesión, `/` redirige a `/login`; con sesión, `/login` redirige a `/`.
+- [x] `/activar-cuenta` sigue accesible sin sesión.
+- [x] La home muestra exactamente 8 participantes leídos de `public.participants`, con sus UUID.
+- [x] Ya no aparece el banner «Sesión iniciada (demo)» ni el parámetro `?login=ok`.
+- [x] La home muestra el correo del usuario y permite cerrar sesión; tras logout vuelve a `/login`.
+- [x] Asignar puntos sigue actualizando puntos e historial y persiste tras recargar mediante `localStorage`.
+- [x] No se modificó ningún archivo de `supabase/migrations/` ni el esquema remoto.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Capturas, snapshots y logs están en `.playwright-mcp/`.
 
 ## Decisiones
 
 - **Sí:** publishable key en el cliente; RLS es la que limita el acceso.
-- **Sí:** `.env.local` para valores reales y `.env.template` para documentar los nombres.
+- **Sí:** `.env` para valores reales y `.env.template` para documentar los nombres.
 - **Sí:** sesión persistente en el navegador para poder probar recargas.
 - **Sí:** participantes desde Supabase; puntos e historial siguen en `localStorage` hasta el siguiente spec.
+- **Sí:** normalizar los IDs antiguos de `localStorage` a UUID al cargar y guardar; evita duplicados al migrar de mocks a Supabase.
 - **Sí:** `defaultMemberId` migrado de `samuel` al UUID `00000000-0000-4000-8000-000000000003`.
 - **No:** el ejemplo `todos` del prompt de Supabase Connect: no existe esa tabla.
 - **No:** `utils/supabase.ts` ni `App.tsx`: este proyecto usa `src/lib/` y el entry es `src/main.tsx` → `src/router.tsx`.
@@ -122,10 +123,11 @@ Variables de entorno: `VITE_SUPABASE_URL=https://shdfxiuosajwsgbkypok.supabase.c
 
 | Riesgo | Mitigación |
 |---|---|
-| La key real termine en git | `.env.template` sin valores y verificación con `git check-ignore .env.local`. |
+| La key real termine en git | `.env.template` sin valores y verificación con `git check-ignore .env`. |
 | La BD no tenga expuestas las tablas al Data API | Ya se verificaron los grants de `participants` y `user_roles` para `authenticated`. |
 | Los UUID de BD rompan los IDs mock del frontend | `participantRepository` mapea `id` y `defaultMemberId` pasa a ser UUID. |
 | Puntos perdidos al cambiar la fuente de participantes | Se conservan por UUID desde el mock y desde `localStorage`. |
+| IDs de texto en `localStorage` duplican participantes | `participantStorage` mapea los IDs antiguos a UUID y deduplica por id. |
 | Falta de tablas de asignaciones | La escritura sigue en `localStorage`; se documenta en el spec 10. |
 
 ## Lo que **no** está en este spec

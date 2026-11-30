@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
-import { useAuthSession } from '@/hooks/useAuthSession.tsx'
+import { useAuthSession } from '@/hooks/useAuthSession.ts'
 
 export function RequireSession({ children }: { children: ReactNode }) {
   const { session, loading } = useAuthSession()

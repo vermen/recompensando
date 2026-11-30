@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Award, ChevronDown, LogOut, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
-import { useAuthSession } from '@/hooks/useAuthSession.tsx'
+import { useAuthSession } from '@/hooks/useAuthSession.ts'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { fetchParticipants } from '@/lib/participantRepository'
 import type { Member } from '@/types/family'
