@@ -34,9 +34,9 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 
 ## Estado del proyecto
 
-- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos, 07 tabla `participants` en Supabase.
+- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos, 07 tabla `participants` en Supabase, 08 usuario staff y rol admin, 09 conexión de React con Supabase y login real, 10 esquema de puntos en Supabase.
 - La grilla muestra participantes nucleares, familiares y amigos. «Agregar Puntos» permite marcar varias buenas acciones y asignar la suma. Cabecera y totales del reporte se derivan del participante seleccionado.
-- Persistencia actual: `localStorage` con `recompensando:participantes:v1`. Supabase aún no está conectado a la app.
+- Persistencia actual: participantes y catálogo desde Supabase; puntos e historial siguen en `localStorage` (`recompensando:participantes:v1`). El login usa Supabase Auth.
 - UI con shadcn/ui en `src/components/ui/` y `components.json`. No activar los bloques shadcn del dashboard de Supabase: ya existen esos componentes.
 
 ## Base de datos
@@ -45,7 +45,7 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 - Cambios aplicados: `supabase/migrations/` es la fuente de verdad del historial; no editar ni borrar una migración ya aplicada. Para revertir, crear una migración compensatoria con timestamp posterior.
 - `supabase/schema.sql` describe el estado objetivo completo; no se ejecuta directamente. El `.md` es para compartir el diseño.
 - `supabase/config.toml` fija `project_id` y Postgres 17. CLI v3 verificado en 3.4.0 vía `npx supabase`: local por defecto (`start`, `migration up`, `db reset`, `migration down --last 1`); para hosted requiere `--remote` y `--yes`. El remoto de este repo se cambia con el MCP alternando `read_only`.
-- El esquema modela `participants`, `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations`. Los puntos y el historial se derivan de vistas, no se duplican en columnas.
+- El esquema remoto tiene `participants`, `user_roles`, `good_actions`, `point_assignments`, `point_assignment_items`, `rewards` e `invitations`, más las vistas `participant_points`, `participant_history` y `participant_monthly_totals` con `security_invoker`. Los puntos y el historial se derivan de vistas; las escrituras de asignaciones exigen rol `admin` en `user_roles`.
 
 ## Config local de OpenCode
 

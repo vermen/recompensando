@@ -298,8 +298,12 @@ Las escrituras en catálogos, participantes e invitaciones quedan para el rol de
 ## 7. Migraciones versionadas
 
 - `migrations/20261130040125_create_participants_table.sql` reproduce la migración ya aplicada en el proyecto remoto (SPEC 07): enum, tabla, índices, RLS, política de lectura y ocho participantes semilla.
+- `migrations/20261130195050_create_user_roles.sql` añade `app_role`, `user_roles` y la política de lectura del propio rol (SPEC 08).
+- `migrations/20261130231034_create_points_schema.sql` añade `invitation_status`, las cinco tablas restantes, índices, tres vistas, catálogo semilla, grants y RLS con escritura solo para `admin` (SPEC 10).
 - El remoto también registró dos migraciones temporales (`create_policias_test_table` y `drop_policias_test_table`), ya revertidas; no se versionan porque no dejan estado en la BD.
 - `config.toml` fija `project_id` y la versión mayor de Postgres (17, verificada con `show server_version`).
+
+Dos adaptaciones respecto a `schema.sql`: las vistas usan `security_invoker = true` para no eludir RLS, y no se insertó la asignación de ejemplo (el historial se creará desde la app). Las tablas de asignación tienen política de `select` para que esas vistas devuelvan datos al usuario autenticado.
 
 Flujo local (requiere Docker; CLI verificado en v3.4.0 vía `npx supabase@latest`, no instalada globalmente):
 
