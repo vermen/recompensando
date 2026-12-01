@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Award, ChevronDown, Loader2, LogOut, UserPlus } from 'lucide-react'
+import { Award, ChevronDown, Loader2, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
-import { useAuthSession } from '@/hooks/useAuthSession.ts'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { fetchParticipants } from '@/lib/participantRepository'
 import { fetchCatalog, fetchPointsByParticipant } from '@/lib/pointsRepository'
@@ -40,7 +39,6 @@ export function Home() {
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const reportMember =
     selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
-  const { user, signOut } = useAuthSession()
 
   const loadAll = useCallback(async () => {
     setLoading(true)
@@ -131,20 +129,6 @@ export function Home() {
             <UserPlus className="size-5" />
             Unirme con invitación
           </Button>
-
-          <div className="flex flex-col items-end gap-1">
-            <span className="max-w-[220px] truncate text-xs font-semibold text-white/80">
-              {user?.email ?? 'Invitado'}
-            </span>
-            <Button
-              variant="ghost"
-              onClick={signOut}
-              className="flex h-auto items-center gap-2 px-2 py-1 text-sm font-bold text-gold hover:text-white"
-            >
-              <LogOut className="size-4" />
-              Cerrar sesión
-            </Button>
-          </div>
         </div>
       </header>
 

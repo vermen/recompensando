@@ -13,7 +13,6 @@ export function AppLayout() {
 
   useEffect(() => {
     // El rol se consulta una sola vez al montar el layout.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchCurrentUserRole().then(setRole).catch(() => setRole(null))
   }, [])
 
