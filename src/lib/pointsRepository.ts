@@ -1,11 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import type { GoodAction, PointsEntry, Reward } from '@/types/family'
-
-export type PointsSummary = {
-  participantId: string
-  totalPoints: number
-  assignmentCount: number
-}
+import type { GoodAction, PointsEntry, PointsSummary, Reward } from '@/types/family'
 
 export type PointsCatalog = {
   actions: GoodAction[]

@@ -43,6 +43,13 @@ export type PointsEntry = {
   date: string
   points: number
   icon: string
+  assignmentId?: string
+}
+
+export type PointsSummary = {
+  participantId: string
+  totalPoints: number
+  assignmentCount: number
 }
 
 export type Panel = 'none' | 'actions' | 'report'

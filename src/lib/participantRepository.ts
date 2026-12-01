@@ -1,5 +1,3 @@
-import { members } from '@/data/family'
-import { seededParticipants } from '@/data/participants'
 import { supabase } from '@/lib/supabase'
 import type { Member, ParticipantType } from '@/types/family'
 
@@ -16,10 +14,6 @@ type ParticipantRow = {
   invited_by: string | null
 }
 
-const demoPointsById = new Map<string, number>(
-  [...members, ...seededParticipants].map((member) => [member.id, member.points] as const),
-)
-
 export async function fetchParticipants(): Promise<Member[]> {
   const { data, error } = await supabase
     .from('participants')
@@ -33,7 +27,7 @@ export async function fetchParticipants(): Promise<Member[]> {
     name: row.name,
     role: row.role,
     avatar: row.avatar_url ?? '',
-    points: demoPointsById.get(row.id) ?? 0,
+    points: 0,
     trait: row.trait,
     type: row.participant_type,
     birthDate: row.birth_date ?? undefined,
