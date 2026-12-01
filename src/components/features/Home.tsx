@@ -179,6 +179,13 @@ export function Home() {
       <PointsReport
         member={selectedMember}
         open={view.activePanel === 'report'}
+        history={view.history}
+        monthlyTotal={view.monthlyTotal}
+        reward={catalog?.reward ?? null}
+        monthFilter={view.monthFilter}
+        loading={view.loading}
+        error={view.error}
+        onChangeMonthFilter={view.changeMonthFilter}
         onClose={view.closePanel}
       />
 

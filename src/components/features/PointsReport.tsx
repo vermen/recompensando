@@ -1,7 +1,7 @@
-import { Award, CalendarDays, ChevronDown, Layers, Star, Trophy } from 'lucide-react'
-import { pointsHistory, reward } from '@/data/family'
-import { formatPoints } from '@/lib/utils'
-import type { Member } from '@/types/family'
+import { Award, CalendarDays, ChevronDown, Layers, Loader2, Star, Trophy } from 'lucide-react'
+import type { MonthFilter } from '@/hooks/useFamilyView'
+import { cn, formatPoints } from '@/lib/utils'
+import type { Member, PointsEntry, Reward } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,14 +15,30 @@ import { Progress } from '@/components/ui/progress'
 type PointsReportProps = {
   member: Member | null
   open: boolean
+  history: PointsEntry[]
+  monthlyTotal: number
+  reward: Reward | null
+  monthFilter: MonthFilter
+  loading: boolean
+  error: string | null
+  onChangeMonthFilter: (next: MonthFilter) => void
   onClose: () => void
 }
 
-export function PointsReport({ member, open, onClose }: PointsReportProps) {
+export function PointsReport({
+  member,
+  open,
+  history,
+  monthlyTotal,
+  reward,
+  monthFilter,
+  loading,
+  error,
+  onChangeMonthFilter,
+  onClose,
+}: PointsReportProps) {
   const points = member?.points ?? 0
-  const progress = Math.min(Math.round((points / reward.cost) * 100), 100)
-  const history = member?.history ?? pointsHistory
-  const monthlyTotal = history.reduce((sum, entry) => sum + entry.points, 0)
+  const progress = reward ? Math.min(Math.round((points / reward.cost) * 100), 100) : 0
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -73,27 +89,33 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
 
         <section className="mt-4 rounded-2xl border-2 border-gold/50 bg-[#122a3d]/70 p-4">
           <h3 className="text-lg font-semibold text-white sm:text-xl">Próxima recompensa</h3>
-          <div className="mt-3 flex flex-wrap items-center gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-gold/70 bg-black/40 shadow-[0_0_20px_rgba(212,175,55,0.3)]">
-              <ActionIcon name={reward.icon} className="size-8 text-gold" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-bold text-white sm:text-2xl">{reward.name}</p>
-              <p className="mt-1 flex items-center gap-1 text-gold sm:text-lg">
-                <Star className="size-5 fill-gold" />
-                {formatPoints(reward.cost)} pts
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-3">
-            <Progress
-              value={progress}
-              className="h-4 flex-1 !bg-[#2a2f38] [&>div]:bg-gradient-to-r [&>div]:from-[#f5c542] [&>div]:to-gold"
-            />
-            <span className="whitespace-nowrap text-sm text-white sm:text-base">
-              {formatPoints(points)} / {formatPoints(reward.cost)} pts
-            </span>
-          </div>
+          {reward ? (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border-2 border-gold/70 bg-black/40 shadow-[0_0_20px_rgba(212,175,55,0.3)]">
+                  <ActionIcon name={reward.icon} className="size-8 text-gold" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xl font-bold text-white sm:text-2xl">{reward.name}</p>
+                  <p className="mt-1 flex items-center gap-1 text-gold sm:text-lg">
+                    <Star className="size-5 fill-gold" />
+                    {formatPoints(reward.cost)} pts
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-3">
+                <Progress
+                  value={progress}
+                  className="h-4 flex-1 !bg-[#2a2f38] [&>div]:bg-gradient-to-r [&>div]:from-[#f5c542] [&>div]:to-gold"
+                />
+                <span className="whitespace-nowrap text-sm text-white sm:text-base">
+                  {formatPoints(points)} / {formatPoints(reward.cost)} pts
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-white/60">No hay recompensas activas.</p>
+          )}
         </section>
 
         <section className="mt-4">
@@ -101,32 +123,49 @@ export function PointsReport({ member, open, onClose }: PointsReportProps) {
             <h3 className="flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
               <Layers className="size-6 text-gold" />
               Historial de puntos
+              {loading && <Loader2 className="size-5 animate-spin text-gold" />}
             </h3>
             <Button
               variant="outline"
+              onClick={() => onChangeMonthFilter(monthFilter === 'month' ? 'all' : 'month')}
               className="rounded-full border-white/40 bg-transparent text-sm text-white hover:bg-white/10"
             >
-              Este mes
-              <ChevronDown className="size-4" />
+              {monthFilter === 'month' ? 'Este mes' : 'Ver todo'}
+              <ChevronDown
+                className={cn('size-4 transition-transform', monthFilter === 'all' && 'rotate-180')}
+              />
             </Button>
           </div>
 
+          {error && (
+            <p role="alert" className="mt-2 rounded-2xl border border-red-400/60 bg-red-950/40 px-4 py-2 text-sm font-semibold text-red-200">
+              {error}
+            </p>
+          )}
+
           <div className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/15 bg-black/25">
-            {history.map((entry) => (
-              <div key={`${entry.action}-${entry.date}`} className="flex items-center gap-3 p-2 sm:gap-4 sm:p-3">
-                <ActionIcon name={entry.icon} className="size-6 shrink-0 text-gold sm:size-7" />
-                <span className="min-w-0 flex-1 truncate text-sm text-white sm:text-base">
-                  {entry.action}
-                </span>
-                <span className="hidden items-center gap-1 whitespace-nowrap text-xs text-white/60 sm:flex sm:text-sm">
-                  <CalendarDays className="size-4" />
-                  {entry.date}
-                </span>
-                <span className="whitespace-nowrap rounded-full border border-emerald-500/50 bg-emerald-900/40 px-3 py-1 text-sm font-bold text-emerald-300">
-                  +{entry.points} pts
-                </span>
-              </div>
-            ))}
+            {history.length === 0 && !loading ? (
+              <p className="p-4 text-center text-sm text-white/60">Sin movimientos en este periodo.</p>
+            ) : (
+              history.map((entry) => (
+                <div
+                  key={`${entry.assignmentId ?? entry.action}-${entry.date}-${entry.action}`}
+                  className="flex items-center gap-3 p-2 sm:gap-4 sm:p-3"
+                >
+                  <ActionIcon name={entry.icon} className="size-6 shrink-0 text-gold sm:size-7" />
+                  <span className="min-w-0 flex-1 truncate text-sm text-white sm:text-base">
+                    {entry.action}
+                  </span>
+                  <span className="hidden items-center gap-1 whitespace-nowrap text-xs text-white/60 sm:flex sm:text-sm">
+                    <CalendarDays className="size-4" />
+                    {entry.date}
+                  </span>
+                  <span className="whitespace-nowrap rounded-full border border-emerald-500/50 bg-emerald-900/40 px-3 py-1 text-sm font-bold text-emerald-300">
+                    +{entry.points} pts
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </section>
 
