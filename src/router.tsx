@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Home } from '@/components/features/Home.tsx'
+import { PlaceholderPage } from '@/components/features/PlaceholderPage.tsx'
 import { Login } from '@/components/features/auth/Login.tsx'
 import { ActivarCuenta } from '@/components/features/auth/ActivarCuenta.tsx'
+import { AppLayout } from '@/components/layout/AppLayout.tsx'
 import {
   RedirectIfAuthenticated,
   RequireSession,
@@ -9,12 +11,17 @@ import {
 
 export const router = createBrowserRouter([
   {
-    path: '/',
     element: (
       <RequireSession>
-        <Home />
+        <AppLayout />
       </RequireSession>
     ),
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/buenas-acciones', element: <PlaceholderPage title="Buenas acciones" /> },
+      { path: '/participantes', element: <PlaceholderPage title="Participantes" /> },
+      { path: '/usuarios', element: <PlaceholderPage title="Usuarios" /> },
+    ],
   },
   {
     path: '/login',
