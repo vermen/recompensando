@@ -72,7 +72,7 @@ La RPC calcula `assigned_by` con `select id from participants where auth_user_id
 ## Plan de implementación
 
 1. Cargar `supabase-postgres-best-practices` y verificar con `list_tables` y `list_migrations` el estado actual del esquema remoto.
-2. Crear `supabase/migrations/20261130233000_create_assign_points_rpc.sql` con la función `assign_points`, sus validaciones, `revoke` a `public`/`anon` y `grant` a `authenticated`.
+2. Crear `supabase/migrations/20261201043721_create_assign_points_rpc.sql` con la función `assign_points`, sus validaciones, `revoke` a `public`/`anon` y `grant` a `authenticated`.
 3. Alternar `read_only` en `opencode.json`, aplicar la migración con el mismo timestamp del archivo local, verificar la firma y los permisos de la función en remoto y restaurar `read_only=true`.
 4. Crear `src/lib/pointsRepository.ts` y `src/lib/userRoleRepository.ts` con las lecturas y la llamada a la RPC; verificar `npm run build`.
 5. Ampliar `src/types/family.ts` con los tipos de vista y quitar `demoPointsById` de `src/lib/participantRepository.ts`.
@@ -86,7 +86,7 @@ La RPC calcula `assigned_by` con `select id from participants where auth_user_id
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/migrations/20261130233000_create_assign_points_rpc.sql`, con timestamp posterior a `20261130231034`, y no se modificaron migraciones ya aplicadas.
+- [ ] Existe `supabase/migrations/20261201043721_create_assign_points_rpc.sql`, con timestamp posterior a `20261130231034`, y no se modificaron migraciones ya aplicadas.
 - [ ] La función `assign_points` existe en remoto con `security definer`, `search_path = public` y firma `(uuid, text[], text) returns uuid`.
 - [ ] La RPC valida el rol `admin` en `user_roles` mediante `(select auth.uid())` y rechaza la llamada de usuarios sin ese rol.
 - [ ] La RPC rechaza `p_action_ids` vacío, participantes inexistentes, acciones inexistentes o inactivas.
