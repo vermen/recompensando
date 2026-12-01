@@ -4,7 +4,11 @@ import { defaultMemberId } from '@/data/family'
 import { useAuthSession } from '@/hooks/useAuthSession.ts'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { fetchParticipants } from '@/lib/participantRepository'
-import type { Member } from '@/types/family'
+import { fetchCatalog, fetchPointsByParticipant } from '@/lib/pointsRepository'
+import type { PointsCatalog } from '@/lib/pointsRepository'
+import { fetchCurrentUserRole } from '@/lib/userRoleRepository'
+import type { UserRole } from '@/lib/userRoleRepository'
+import type { Member, PointsSummary } from '@/types/family'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
@@ -14,8 +18,19 @@ import { PointsReport } from '@/components/features/PointsReport.tsx'
 
 export function Home() {
   const [remoteParticipants, setRemoteParticipants] = useState<Member[]>([])
+  const [catalog, setCatalog] = useState<PointsCatalog | null>(null)
+  const [pointsByParticipant, setPointsByParticipant] = useState<Map<string, PointsSummary>>(
+    new Map(),
+  )
+  const [role, setRole] = useState<UserRole | null>(null)
   const [participantsError, setParticipantsError] = useState<string | null>(null)
-  const view = useFamilyView(remoteParticipants)
+  const reloadPoints = () => fetchPointsByParticipant().then(setPointsByParticipant)
+  const view = useFamilyView(remoteParticipants, {
+    pointsByParticipant,
+    actions: catalog?.actions ?? [],
+    role,
+    onAssigned: reloadPoints,
+  })
   const [dialogOpen, setDialogOpen] = useState(false)
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
@@ -24,11 +39,15 @@ export function Home() {
   const { user, signOut } = useAuthSession()
 
   useEffect(() => {
-    fetchParticipants()
-      .then(setRemoteParticipants)
+    Promise.all([fetchParticipants(), fetchCatalog(), reloadPoints(), fetchCurrentUserRole()])
+      .then(([participants, nextCatalog, , nextRole]) => {
+        setRemoteParticipants(participants)
+        setCatalog(nextCatalog)
+        setRole(nextRole)
+      })
       .catch((error: unknown) => {
         setParticipantsError(
-          error instanceof Error ? error.message : 'No se pudieron cargar los participantes',
+          error instanceof Error ? error.message : 'No se pudieron cargar los datos',
         )
       })
   }, [])
@@ -115,6 +134,7 @@ export function Home() {
 
       <ActionsPanel
         member={selectedMember}
+        actions={catalog?.actions ?? []}
         open={view.activePanel === 'actions'}
         selectedActionIds={view.selectedActionIds}
         onToggleAction={view.toggleAction}

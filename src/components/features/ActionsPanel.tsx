@@ -1,7 +1,6 @@
 import { Check, CirclePlus, Star } from 'lucide-react'
-import { goodActions } from '@/data/family'
 import { cn, formatPoints } from '@/lib/utils'
-import type { Member } from '@/types/family'
+import type { GoodAction, Member } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +12,7 @@ import {
 
 type ActionsPanelProps = {
   member: Member | null
+  actions: GoodAction[]
   open: boolean
   selectedActionIds: string[]
   onToggleAction: (id: string) => void
@@ -22,13 +22,14 @@ type ActionsPanelProps = {
 
 export function ActionsPanel({
   member,
+  actions,
   open,
   selectedActionIds,
   onToggleAction,
   onAssign,
   onClose,
 }: ActionsPanelProps) {
-  const selectedActions = goodActions.filter((action) => selectedActionIds.includes(action.id))
+  const selectedActions = actions.filter((action) => selectedActionIds.includes(action.id))
   const total = selectedActions.reduce((sum, action) => sum + action.points, 0)
 
   return (
@@ -79,7 +80,7 @@ export function ActionsPanel({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {goodActions.map((action) => {
+          {actions.map((action) => {
             const selected = selectedActionIds.includes(action.id)
             return (
               <button
