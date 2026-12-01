@@ -258,14 +258,41 @@ create policy "leer catálogos" on good_actions
 create policy "leer recompensas" on rewards
   for select to authenticated using (true);
 
-create policy "registrar asignaciones" on point_assignments
-  for insert to authenticated with check (true);
+create policy "solo admin registra asignaciones" on point_assignments
+  for insert to authenticated
+  with check (
+    exists (
+      select 1 from user_roles
+      where user_roles.auth_user_id = (select auth.uid())
+        and user_roles.role = 'admin'
+    )
+  );
 
-create policy "registrar items" on point_assignment_items
-  for insert to authenticated with check (true);
+create policy "solo admin registra items" on point_assignment_items
+  for insert to authenticated
+  with check (
+    exists (
+      select 1 from user_roles
+      where user_roles.auth_user_id = (select auth.uid())
+        and user_roles.role = 'admin'
+    )
+  );
 ```
 
-Las escrituras en catálogos, participantes e invitaciones quedan para el rol de servicio hasta que exista un control de roles de verdad.
+Las escrituras en catálogos, participantes e invitaciones siguen restringidas al rol de servicio. Las asignaciones se escriben desde la app solo con rol `admin` y, en la práctica, a través de la RPC `assign_points`.
+
+### 3.11 Escritura de puntos (RPC)
+
+```sql
+assign_points(p_participant_id uuid, p_action_ids text[], p_note text default null) returns uuid
+```
+
+- `security definer` con `search_path = public`; valida dentro de la función que `(select auth.uid())` tenga rol `admin` en `user_roles`.
+- Rechaza un array vacío, acciones repetidas, participantes inexistentes y acciones inexistentes o inactivas.
+- Inserta una fila en `point_assignments` y una por acción en `point_assignment_items` en una sola transacción; devuelve el `id` de la asignación.
+- `assigned_by` se toma de `participants.auth_user_id = auth.uid()` y queda `NULL` si el usuario no es participante.
+- `execute` está revocado a `public` y `anon`, y otorgado solo a `authenticated`.
+- El cliente la invoca desde `src/lib/pointsRepository.ts` con `supabase.rpc('assign_points', ...)`.
 
 ## 4. Tercera forma normal
 
@@ -283,8 +310,8 @@ Las escrituras en catálogos, participantes e invitaciones quedan para el rol de
 | `Reward` | `rewards` |
 | `PointsEntry` | vista `participant_history` |
 | `invitationCode` (`7K4P9`) | `invitations` |
-| `recompensando:participantes:v1` (localStorage) | tablas anteriores; se elimina al migrar |
-| Selección múltiple del panel | `point_assignments` + `point_assignment_items` |
+| `recompensando:participantes:v1` (localStorage) | solo participantes agregados con código mock; sin puntos ni historial |
+| Selección múltiple del panel | RPC `assign_points` → `point_assignments` + `point_assignment_items` |
 
 ## 6. Decisiones y alcance
 
@@ -300,10 +327,11 @@ Las escrituras en catálogos, participantes e invitaciones quedan para el rol de
 - `migrations/20261130040125_create_participants_table.sql` reproduce la migración ya aplicada en el proyecto remoto (SPEC 07): enum, tabla, índices, RLS, política de lectura y ocho participantes semilla.
 - `migrations/20261130195050_create_user_roles.sql` añade `app_role`, `user_roles` y la política de lectura del propio rol (SPEC 08).
 - `migrations/20261130231034_create_points_schema.sql` añade `invitation_status`, las cinco tablas restantes, índices, tres vistas, catálogo semilla, grants y RLS con escritura solo para `admin` (SPEC 10).
+- `migrations/20261201043721_create_assign_points_rpc.sql` añade la función `assign_points` con sus validaciones, `revoke` a `public`/`anon` y `grant execute` a `authenticated` (SPEC 11).
 - El remoto también registró dos migraciones temporales (`create_policias_test_table` y `drop_policias_test_table`), ya revertidas; no se versionan porque no dejan estado en la BD.
 - `config.toml` fija `project_id` y la versión mayor de Postgres (17, verificada con `show server_version`).
 
-Dos adaptaciones respecto a `schema.sql`: las vistas usan `security_invoker = true` para no eludir RLS, y no se insertó la asignación de ejemplo (el historial se creará desde la app). Las tablas de asignación tienen política de `select` para que esas vistas devuelvan datos al usuario autenticado.
+Tres adaptaciones respecto a `schema.sql`: las vistas usan `security_invoker = true` para no eludir RLS, no se insertó la asignación de ejemplo (el historial se crea desde la app) y las políticas de inserción exigen rol `admin` en lugar de `with check (true)`. Las tablas de asignación tienen política de `select` para que esas vistas devuelvan datos al usuario autenticado.
 
 Flujo local (requiere Docker; CLI verificado en v3.4.0 vía `npx supabase@latest`, no instalada globalmente):
 
