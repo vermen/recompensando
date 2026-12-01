@@ -1,6 +1,6 @@
 # SPEC 12 — Sidebar y navegación por módulos
 
-> **Estado:** Draft
+> **Estado:** Approved
 > **Dependencias:** SPEC 03, SPEC 08, SPEC 09, SPEC 11
 > **Fecha:** 2026-12-01
 > **Objetivo:** Añadir un layout con sidebar que organice la navegación de la app por módulos y muestre u oculte opciones según el rol del usuario, sin implementar todavía los formularios de esos módulos.
