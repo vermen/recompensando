@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Award, ChevronDown, LogOut, UserPlus } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Award, ChevronDown, Loader2, LogOut, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
 import { useAuthSession } from '@/hooks/useAuthSession.ts'
 import { useFamilyView } from '@/hooks/useFamilyView'
@@ -23,8 +23,12 @@ export function Home() {
     new Map(),
   )
   const [role, setRole] = useState<UserRole | null>(null)
-  const [participantsError, setParticipantsError] = useState<string | null>(null)
-  const reloadPoints = () => fetchPointsByParticipant().then(setPointsByParticipant)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const reloadPoints = useCallback(
+    () => fetchPointsByParticipant().then(setPointsByParticipant),
+    [],
+  )
   const view = useFamilyView(remoteParticipants, {
     pointsByParticipant,
     actions: catalog?.actions ?? [],
@@ -38,29 +42,57 @@ export function Home() {
     selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
   const { user, signOut } = useAuthSession()
 
+  const loadAll = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const [participants, nextCatalog, nextRole] = await Promise.all([
+        fetchParticipants(),
+        fetchCatalog(),
+        fetchCurrentUserRole(),
+        reloadPoints(),
+      ])
+      setRemoteParticipants(participants)
+      setCatalog(nextCatalog)
+      setRole(nextRole)
+    } catch (error: unknown) {
+      setLoadError(error instanceof Error ? error.message : 'No se pudieron cargar los datos')
+    } finally {
+      setLoading(false)
+    }
+  }, [reloadPoints])
+
   useEffect(() => {
-    Promise.all([fetchParticipants(), fetchCatalog(), reloadPoints(), fetchCurrentUserRole()])
-      .then(([participants, nextCatalog, , nextRole]) => {
-        setRemoteParticipants(participants)
-        setCatalog(nextCatalog)
-        setRole(nextRole)
-      })
-      .catch((error: unknown) => {
-        setParticipantsError(
-          error instanceof Error ? error.message : 'No se pudieron cargar los datos',
-        )
-      })
-  }, [])
+    // La carga inicial ocurre al montar; loadAll estabiliza sus dependencias y no crea un ciclo.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadAll()
+  }, [loadAll])
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
       <div className="absolute inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/50 to-ink" />
 
-      {participantsError && (
-        <p role="alert" className="relative z-20 mx-auto mt-4 w-fit rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
-          {participantsError}
-        </p>
+      {loading && (
+        <div className="relative z-20 mx-auto mt-4 flex w-fit items-center gap-3 rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
+          <Loader2 className="size-4 animate-spin" />
+          Cargando datos...
+        </div>
+      )}
+
+      {(loadError || view.error) && (
+        <div role="alert" className="relative z-20 mx-auto mt-4 flex w-fit flex-wrap items-center gap-3 rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
+          <span>{loadError ?? view.error}</span>
+          {loadError && (
+            <Button
+              variant="ghost"
+              onClick={() => void loadAll()}
+              className="h-auto p-0 text-xs font-bold text-white underline"
+            >
+              Reintentar
+            </Button>
+          )}
+        </div>
       )}
 
       <header className="relative z-10 mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-10">
