@@ -1,6 +1,6 @@
 # SPEC 11 — Conexión de React con el esquema de puntos
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 06, SPEC 07, SPEC 08, SPEC 09, SPEC 10
 > **Fecha:** 2026-11-30
 > **Objetivo:** Sustituir los puntos y el historial de `localStorage` por lectura de las vistas de Supabase y registro transaccional de asignaciones, con catálogo y recompensas en vivo y autorización visible para el rol admin.
@@ -86,27 +86,29 @@ La RPC calcula `assigned_by` con `select id from participants where auth_user_id
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/migrations/20261201043721_create_assign_points_rpc.sql`, con timestamp posterior a `20261130231034`, y no se modificaron migraciones ya aplicadas.
-- [ ] La función `assign_points` existe en remoto con `security definer`, `search_path = public` y firma `(uuid, text[], text) returns uuid`.
-- [ ] La RPC valida el rol `admin` en `user_roles` mediante `(select auth.uid())` y rechaza la llamada de usuarios sin ese rol.
-- [ ] La RPC rechaza `p_action_ids` vacío, participantes inexistentes, acciones inexistentes o inactivas.
-- [ ] La RPC inserta exactamente una fila en `point_assignments` y una por acción en `point_assignment_items`, en una sola transacción.
-- [ ] `assigned_by` se resuelve desde `participants.auth_user_id = auth.uid()` y queda `NULL` si no hay coincidencia.
-- [ ] `execute` sobre `assign_points` está revocado a `public` y `anon`, y otorgado a `authenticated`.
-- [ ] `src/lib/pointsRepository.ts` lee `good_actions`, `rewards`, `participant_points`, `participant_history` y `participant_monthly_totals` sin fallback a `src/data/family.ts`.
-- [ ] `src/lib/participantRepository.ts` ya no contiene `demoPointsById` ni inyecta puntos mock.
-- [ ] La cabecera, las tarjetas y el reporte muestran los puntos de `participant_points`, sin valores de ejemplo.
-- [ ] El historial del reporte sale de `participant_history` y el botón alterna entre «Este mes» y «Ver todo», filtrando por mes en cada caso.
-- [ ] «Total del mes» sale de `participant_monthly_totals` y «Total acumulado» de `participant_points`.
-- [ ] Asignar tres acciones crea un total que incrementa exactamente la suma de sus puntos, sin recargar la página.
-- [ ] Tras recargar, el total y el historial persisten porque se leen de Supabase, no de `localStorage`.
-- [ ] Si la RPC falla, no aparece éxito, el botón «Asignar» se rehabilita y se muestra el error.
-- [ ] El botón «Asignar» solo se renderiza cuando `fetchCurrentUserRole()` devuelve `admin`.
-- [ ] Un participante agregado desde `localStorage` que no exista en `participants` no puede recibir puntos y muestra un mensaje claro.
-- [ ] `participantStorage.ts` solo guarda participantes agregados; ya no persiste puntos ni historial.
-- [ ] Durante la carga inicial hay un indicador visual y, si falla una consulta, aparece un mensaje con «Reintentar».
-- [ ] `read_only=true` quedó restaurado en `opencode.json` y `npm run lint` y `npm run build` terminan con código 0.
-- [ ] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
+- [x] Existe `supabase/migrations/20261201043721_create_assign_points_rpc.sql`, con timestamp posterior a `20261130231034`, y no se modificaron migraciones ya aplicadas.
+- [x] La función `assign_points` existe en remoto con `security definer`, `search_path = public` y firma `(uuid, text[], text) returns uuid`.
+- [x] La RPC valida el rol `admin` en `user_roles` mediante `(select auth.uid())` y rechaza la llamada de usuarios sin ese rol.
+- [x] La RPC rechaza `p_action_ids` vacío, participantes inexistentes, acciones inexistentes o inactivas.
+- [x] La RPC inserta exactamente una fila en `point_assignments` y una por acción en `point_assignment_items`, en una sola transacción.
+- [x] `assigned_by` se resuelve desde `participants.auth_user_id = auth.uid()` y queda `NULL` si no hay coincidencia.
+- [x] `execute` sobre `assign_points` está revocado a `public` y `anon`, y otorgado a `authenticated`.
+- [x] `src/lib/pointsRepository.ts` lee `good_actions`, `rewards`, `participant_points`, `participant_history` y `participant_monthly_totals` sin fallback a `src/data/family.ts`.
+- [x] `src/lib/participantRepository.ts` ya no contiene `demoPointsById` ni inyecta puntos mock.
+- [x] La cabecera, las tarjetas y el reporte muestran los puntos de `participant_points`, sin valores de ejemplo.
+- [x] El historial del reporte sale de `participant_history` y el botón alterna entre «Este mes» y «Ver todo», filtrando por mes en cada caso.
+- [x] «Total del mes» sale de `participant_monthly_totals` y «Total acumulado» de `participant_points`.
+- [x] Asignar tres acciones crea un total que incrementa exactamente la suma de sus puntos, sin recargar la página.
+- [x] Tras recargar, el total y el historial persisten porque se leen de Supabase, no de `localStorage`.
+- [x] Si la RPC falla, no aparece éxito, el botón «Asignar» se rehabilita y se muestra el error.
+- [x] El botón «Asignar» solo se renderiza cuando `fetchCurrentUserRole()` devuelve `admin`.
+- [x] Un participante agregado desde `localStorage` que no exista en `participants` no puede recibir puntos y muestra un mensaje claro.
+- [x] `participantStorage.ts` solo guarda participantes agregados; ya no persiste puntos ni historial.
+- [x] Durante la carga inicial hay un indicador visual y, si falla una consulta, aparece un mensaje con «Reintentar».
+- [x] `read_only=true` quedó restaurado en `opencode.json` y `npm run lint` y `npm run build` terminan con código 0.
+- [x] El flujo fue verificado en navegador por el usuario; no se generaron artefactos Playwright nuevos porque se omitió el paso 11 a petición del usuario.
+
+> Evidencia adicional: la BD remota registró 1 fila en `point_assignments`, 3 en `point_assignment_items` y 3 en `participant_history` tras la prueba. `npm run lint` y `npm run build` terminaron con código 0 en cada paso.
 
 ## Decisiones
 
