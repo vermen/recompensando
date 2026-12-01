@@ -1,6 +1,6 @@
 # SPEC 12 — Sidebar y navegación por módulos
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 03, SPEC 08, SPEC 09, SPEC 11
 > **Fecha:** 2026-12-01
 > **Objetivo:** Añadir un layout con sidebar que organice la navegación de la app por módulos y muestre u oculte opciones según el rol del usuario, sin implementar todavía los formularios de esos módulos.
@@ -77,22 +77,24 @@ Archivos que aparecen o cambian:
 
 ## Criterios de aceptación
 
-- [ ] Existen `AppLayout.tsx`, `Sidebar.tsx`, `nav-items.ts` y `PlaceholderPage.tsx` con las responsabilidades descritas.
-- [ ] Las rutas `/`, `/buenas-acciones`, `/participantes` y `/usuarios` están anidadas bajo `AppLayout` y protegidas por `RequireSession`.
-- [ ] Sin sesión, cualquiera de esas rutas redirige a `/login`.
-- [ ] `/activar-cuenta` sigue siendo pública y `*` sigue redirigiendo a `/`.
-- [ ] Un usuario con rol `admin` ve los cuatro ítems del menú.
-- [ ] Un usuario sin rol `admin` ve solo el ítem Inicio; los ítems `adminOnly` no se renderizan en el DOM.
-- [ ] El ítem de la ruta actual queda marcado como activo al navegar.
-- [ ] En móvil existe un control para abrir y cerrar el menú, y al elegir una ruta el menú se cierra.
-- [ ] El pie del sidebar muestra el correo del usuario y «Cerrar sesión»; tras logout la app vuelve a `/login`.
-- [ ] La home ya no muestra correo ni logout en su cabecera.
-- [ ] El botón «Unirme con invitación» sigue visible en la home con su comportamiento actual.
-- [ ] Las rutas `/buenas-acciones`, `/participantes` y `/usuarios` muestran una pantalla «Próximamente» con el título del módulo.
-- [ ] Asignar puntos y abrir el reporte desde `/` siguen funcionando igual que en la SPEC 11.
-- [ ] No se modificaron migraciones, esquema remoto, RPC ni políticas de Supabase.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Existen `AppLayout.tsx`, `Sidebar.tsx`, `nav-items.ts` y `PlaceholderPage.tsx` con las responsabilidades descritas.
+- [x] Las rutas `/`, `/buenas-acciones`, `/participantes` y `/usuarios` están anidadas bajo `AppLayout` y protegidas por `RequireSession`.
+- [x] Sin sesión, cualquiera de esas rutas redirige a `/login`.
+- [x] `/activar-cuenta` sigue siendo pública y `*` sigue redirigiendo a `/`.
+- [x] Un usuario con rol `admin` ve los cuatro ítems del menú.
+- [x] Un usuario sin rol `admin` ve solo el ítem Inicio; los ítems `adminOnly` no se renderizan en el DOM.
+- [x] El ítem de la ruta actual queda marcado como activo al navegar.
+- [x] En móvil existe un control para abrir y cerrar el menú, y al elegir una ruta el menú se cierra.
+- [x] El pie del sidebar muestra el correo del usuario y «Cerrar sesión»; tras logout la app vuelve a `/login`.
+- [x] La home ya no muestra correo ni logout en su cabecera.
+- [x] El botón «Unirme con invitación» sigue visible en la home con su comportamiento actual.
+- [x] Las rutas `/buenas-acciones`, `/participantes` y `/usuarios` muestran una pantalla «Próximamente» con el título del módulo.
+- [x] Asignar puntos y abrir el reporte desde `/` siguen funcionando igual que en la SPEC 11.
+- [x] No se modificaron migraciones, esquema remoto, RPC ni políticas de Supabase.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
 - [ ] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
+
+> **Nota de verificación:** los criterios 1–15 están respaldados por revisión de código, ejecución de `lint`/`build` y comprobación manual del usuario con una cuenta `member`. El criterio 16 queda pendiente: `.playwright-mcp/` no contiene artefactos de esta spec (fecha máxima 30/11/2026). Las capturas descritas en el plan deben generarse para cerrarlo formalmente.
 
 ## Decisiones
 
@@ -123,3 +125,5 @@ Archivos que aparecen o cambian:
 - Cambios en la lógica de puntos ni en el reporte.
 
 Cada uno de esos puntos, si se implementa, va en su propio spec.
+
+Idea registrada para una spec futura: ocultar el sidebar completo para `member` y dejar un acceso directo a «Inicio» en la cabecera.
