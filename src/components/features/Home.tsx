@@ -80,18 +80,16 @@ export function Home() {
         </div>
       )}
 
-      {(loadError || view.error) && (
+      {loadError && (
         <div role="alert" className="relative z-20 mx-auto mt-4 flex w-fit flex-wrap items-center gap-3 rounded-full border border-gold/60 bg-black/60 px-5 py-2 text-sm font-semibold text-gold">
-          <span>{loadError ?? view.error}</span>
-          {loadError && (
-            <Button
-              variant="ghost"
-              onClick={() => void loadAll()}
-              className="h-auto p-0 text-xs font-bold text-white underline"
-            >
-              Reintentar
-            </Button>
-          )}
+          <span>{loadError}</span>
+          <Button
+            variant="ghost"
+            onClick={() => void loadAll()}
+            className="h-auto p-0 text-xs font-bold text-white underline"
+          >
+            Reintentar
+          </Button>
         </div>
       )}
 
@@ -169,6 +167,10 @@ export function Home() {
         actions={catalog?.actions ?? []}
         open={view.activePanel === 'actions'}
         selectedActionIds={view.selectedActionIds}
+        canAssign={view.canAssign}
+        isSaving={view.isSaving}
+        assignmentBlockReason={view.assignmentBlockReason}
+        error={view.error}
         onToggleAction={view.toggleAction}
         onAssign={view.assignActions}
         onClose={view.closePanel}

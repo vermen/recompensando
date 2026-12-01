@@ -15,6 +15,10 @@ type ActionsPanelProps = {
   actions: GoodAction[]
   open: boolean
   selectedActionIds: string[]
+  canAssign: boolean
+  isSaving: boolean
+  assignmentBlockReason: string | null
+  error: string | null
   onToggleAction: (id: string) => void
   onAssign: () => void
   onClose: () => void
@@ -25,6 +29,10 @@ export function ActionsPanel({
   actions,
   open,
   selectedActionIds,
+  canAssign,
+  isSaving,
+  assignmentBlockReason,
+  error,
   onToggleAction,
   onAssign,
   onClose,
@@ -116,6 +124,12 @@ export function ActionsPanel({
           Total a asignar: +{formatPoints(total)} pts
         </p>
 
+        {error && (
+          <p role="alert" className="mt-4 rounded-2xl border border-red-400/60 bg-red-950/40 px-5 py-3 text-center text-sm font-semibold text-red-200">
+            {error}
+          </p>
+        )}
+
         <div className="mt-4 flex flex-col-reverse gap-3 border-t border-white/15 pt-5 sm:flex-row sm:justify-end">
           <Button
             variant="outline"
@@ -124,14 +138,20 @@ export function ActionsPanel({
           >
             Cancelar
           </Button>
-          <Button
-            onClick={onAssign}
-            disabled={total === 0}
-            className="rounded-full border border-gold bg-gradient-to-r from-[#f5c542] to-[#d4af37] px-8 py-3 text-base font-extrabold text-ink shadow-[0_0_24px_rgba(212,175,55,0.45)] disabled:opacity-40"
-          >
-            <Star className="size-5 fill-ink" />
-            Asignar {total > 0 ? `+${formatPoints(total)}` : ''} pts
-          </Button>
+          {canAssign ? (
+            <Button
+              onClick={onAssign}
+              disabled={total === 0 || isSaving}
+              className="rounded-full border border-gold bg-gradient-to-r from-[#f5c542] to-[#d4af37] px-8 py-3 text-base font-extrabold text-ink shadow-[0_0_24px_rgba(212,175,55,0.45)] disabled:opacity-40"
+            >
+              <Star className="size-5 fill-ink" />
+              {isSaving ? 'Asignando...' : `Asignar ${total > 0 ? `+${formatPoints(total)}` : ''} pts`}
+            </Button>
+          ) : (
+            <p className="self-center text-sm font-semibold text-white/70">
+              {assignmentBlockReason ?? 'Solo un administrador puede asignar puntos'}
+            </p>
+          )}
         </div>
       </DialogContent>
     </Dialog>
