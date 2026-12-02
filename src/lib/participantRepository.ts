@@ -9,11 +9,14 @@ export type ParticipantInput = {
   birthDate: string | null
   relationship: string | null
   email: string | null
+  avatarPath?: string | null
 }
 
 export type ParticipantRecord = ParticipantInput & {
   id: string
   active: boolean
+  avatarPath: string | null
+  avatarUrl: string | null
 }
 
 type ParticipantRow = {
@@ -22,6 +25,7 @@ type ParticipantRow = {
   role: string
   trait: string
   avatar_url: string | null
+  avatar_path: string | null
   participant_type: ParticipantType
   birth_date: string | null
   relationship: string | null
@@ -31,7 +35,7 @@ type ParticipantRow = {
 }
 
 const columns =
-  'id,name,role,trait,avatar_url,participant_type,birth_date,relationship,email,invited_by,active'
+  'id,name,role,trait,avatar_url,avatar_path,participant_type,birth_date,relationship,email,invited_by,active'
 
 function toRowInput(input: ParticipantInput) {
   return {
@@ -42,6 +46,8 @@ function toRowInput(input: ParticipantInput) {
     birth_date: input.birthDate || null,
     relationship: input.relationship?.trim() || null,
     email: input.email?.trim().toLowerCase() || null,
+    ...(input.avatarPath !== undefined && { avatar_path: input.avatarPath }),
+    ...(input.avatarPath === null && { avatar_url: null }),
   }
 }
 
@@ -56,6 +62,8 @@ function toRecord(row: ParticipantRow): ParticipantRecord {
     relationship: row.relationship,
     email: row.email,
     active: row.active,
+    avatarPath: row.avatar_path,
+    avatarUrl: row.avatar_url,
   }
 }
 
@@ -73,6 +81,7 @@ export async function fetchParticipants(): Promise<Member[]> {
     name: row.name,
     role: row.role,
     avatar: row.avatar_url ?? '',
+    avatarPath: row.avatar_path ?? undefined,
     points: 0,
     trait: row.trait,
     type: row.participant_type,

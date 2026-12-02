@@ -5,6 +5,7 @@ export type Member = {
   name: string
   role: string
   avatar: string
+  avatarPath?: string
   points: number
   trait: string
   type: ParticipantType
