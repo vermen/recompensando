@@ -1,6 +1,6 @@
 # SPEC 15 — Unificar participantes en la home
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 05, SPEC 07, SPEC 08, SPEC 09, SPEC 11, SPEC 12, SPEC 13, SPEC 14
 > **Fecha:** 2026-12-02
 > **Objetivo:** Unificar en la home toda la gestión de participantes —visualización con puntos, CRUD y baja lógica— eliminando la pantalla duplicada del menú lateral y el botón mock de invitación.
@@ -60,21 +60,28 @@ El campo `active` creado en la SPEC 14 sigue siendo la única fuente de la baja 
 
 ## Criterios de aceptación
 
-- [ ] Ya no existe la ruta `/participantes`, ni `ParticipantsPage.tsx`, ni el ítem «Participantes» en el menú lateral.
+- [x] Ya no existe la ruta `/participantes`, ni `ParticipantsPage.tsx`, ni el ítem «Participantes» en el menú lateral.
 - [ ] La home es la única pantalla que muestra las cards de participantes y lo hace con los puntos reales.
-- [ ] El botón «Unirme con invitación» y `ParticipantDialog.tsx` desaparecen de la UI y del código.
-- [ ] Solo un usuario `admin` ve «Nuevo participante», los microbotones de cada card y el interruptor «Mostrar dados de baja».
+- [x] El botón «Unirme con invitación» y `ParticipantDialog.tsx` desaparecen de la UI y del código.
+- [x] Solo un usuario `admin` ve «Nuevo participante», los microbotones de cada card y el interruptor «Mostrar dados de baja».
 - [ ] Un usuario `member` no ve ningún control de administración.
 - [ ] Un formulario válido crea un participante que aparece en la grilla de la home y persiste en Supabase.
 - [ ] Editar un participante persiste los cambios y actualiza nombre, rol, frase y tipo en su card.
 - [ ] Dar de baja escribe `active = false`; la card desaparece de la vista activa y aparece con el badge «Dada de baja» al activar el interruptor.
-- [ ] Un participante dado de baja no se puede seleccionar para asignar puntos.
-- [ ] No existe botón de reactivación ni de borrado físico.
+- [x] Un participante dado de baja no se puede seleccionar para asignar puntos.
+- [x] No existe botón de reactivación ni de borrado físico.
 - [ ] Tras crear, editar o dar de baja, puntos y reporte se recargan; si el participante seleccionado se da de baja, la selección se limpia y los paneles se cierran.
 - [ ] La asignación de puntos, el reporte y la RPC `assign_points` siguen funcionando igual que en la SPEC 11.
-- [ ] Ninguna migración ya aplicada fue modificada.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Ninguna migración ya aplicada fue modificada.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
 - [ ] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
+
+## Evidencia de verificación
+
+- La revisión del router, el menú y `Home.tsx` confirma la eliminación de la pantalla duplicada, los controles condicionados al rol y el bloqueo de selección de cards inactivas.
+- `npm run lint` y `npm run build` pasaron. Vite solo emitió un aviso no bloqueante por el tamaño del paquete.
+- El usuario confirmó que probó la implementación en su navegador y observó que el interruptor incluye a los activos. Ese comportamiento coincide con el alcance: el interruptor agrega los inactivos, no filtra solo las bajas.
+- El snapshot `.playwright-mcp/spec15-route-initial.yml` muestra el login, no los flujos autenticados. Queda pendiente confirmar el alta, edición y baja con persistencia, la vista como `member` y la asignación y reporte de puntos.
 
 ## Decisiones
 
