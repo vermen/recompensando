@@ -1,6 +1,6 @@
 # SPEC 16 — Fotos de participantes
 
-> **Estado:** Draft  
+> **Estado:** Approved
 > **Dependencias:** SPEC 07, SPEC 08, SPEC 14, SPEC 15  
 > **Fecha:** 2026-12-02  
 > **Objetivo:** Permitir que un administrador suba, reemplace o quite la foto de un participante desde su formulario, sin hacer públicas las fotos nuevas.
