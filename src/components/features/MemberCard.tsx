@@ -3,10 +3,12 @@ import {
   Heart,
   Mountain,
   PawPrint,
+  Pencil,
   Rocket,
   Sparkles,
   Sprout,
   Star,
+  UserMinus,
   type LucideIcon,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -17,6 +19,8 @@ type MemberCardProps = {
   member: Member
   active: boolean
   onClick: () => void
+  onEdit?: () => void
+  onDeactivate?: () => void
 }
 
 type CardTheme = {
@@ -44,6 +48,9 @@ const traitIcons: Record<string, LucideIcon> = {
   capi: PawPrint,
 }
 
+const actionClass =
+  'flex items-center gap-1 rounded-full border border-gold/40 bg-black/40 px-2.5 py-1 text-[11px] font-bold text-gold/80 backdrop-blur-sm transition hover:border-gold hover:bg-gold/15 hover:text-gold'
+
 function getInitials(name: string) {
   return name
     .trim()
@@ -53,18 +60,55 @@ function getInitials(name: string) {
     .join('')
 }
 
-export function MemberCard({ member, active, onClick }: MemberCardProps) {
+export function MemberCard({
+  member,
+  active,
+  onClick,
+  onEdit,
+  onDeactivate,
+}: MemberCardProps) {
   const theme = themes[member.id] ?? themes.vermen
   const TraitIcon = traitIcons[member.id] ?? Sparkles
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={`Seleccionar a ${member.name}`}
-      className="group w-full rounded-[22px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-    >
+    <div className="group relative w-full rounded-[22px]">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        aria-label={`Seleccionar a ${member.name}`}
+        className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+      />
+
+      {(onEdit || onDeactivate) && (
+        <div className="absolute right-3 top-3 z-20 flex gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Editar a ${member.name}`}
+              title="Editar"
+              className={actionClass}
+            >
+              <Pencil className="size-3.5" />
+              Editar
+            </button>
+          )}
+          {onDeactivate && (
+            <button
+              type="button"
+              onClick={onDeactivate}
+              aria-label={`Dar de baja a ${member.name}`}
+              title="Dar de baja"
+              className={actionClass}
+            >
+              <UserMinus className="size-3.5" />
+              Dar de baja
+            </button>
+          )}
+        </div>
+      )}
+
       <Card
         className="relative min-h-[260px] overflow-hidden rounded-[22px] border-2 p-0 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-1"
         style={{ borderColor: theme.border, background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
@@ -132,6 +176,6 @@ export function MemberCard({ member, active, onClick }: MemberCardProps) {
           </div>
         </CardContent>
       </Card>
-    </button>
+    </div>
   )
 }
