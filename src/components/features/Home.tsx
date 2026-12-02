@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { Award, ChevronDown, Loader2, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
-import { fetchParticipants } from '@/lib/participantRepository'
+import {
+  createParticipant,
+  fetchParticipants,
+  updateParticipant,
+  type ParticipantInput,
+  type ParticipantRecord,
+} from '@/lib/participantRepository'
 import { fetchCatalog, fetchPointsByParticipant } from '@/lib/pointsRepository'
 import type { PointsCatalog } from '@/lib/pointsRepository'
 import { fetchCurrentUserRole } from '@/lib/userRoleRepository'
@@ -13,6 +19,7 @@ import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
 import { MemberCard } from '@/components/features/MemberCard.tsx'
 import { ParticipantDialog } from '@/components/features/ParticipantDialog.tsx'
+import { ParticipantFormDialog } from '@/components/features/participants/ParticipantFormDialog.tsx'
 import { PointsReport } from '@/components/features/PointsReport.tsx'
 
 export function Home() {
@@ -35,6 +42,8 @@ export function Home() {
     onAssigned: reloadPoints,
   })
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [formDialogOpen, setFormDialogOpen] = useState(false)
+  const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const reportMember =
@@ -65,6 +74,20 @@ export function Home() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadAll()
   }, [loadAll])
+
+  const openCreate = () => {
+    setEditingParticipant(null)
+    setFormDialogOpen(true)
+  }
+
+  const handleSaveParticipant = async (input: ParticipantInput) => {
+    if (editingParticipant) {
+      await updateParticipant(editingParticipant.id, input)
+    } else {
+      await createParticipant(input)
+    }
+    await loadAll()
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
@@ -120,6 +143,17 @@ export function Home() {
             </span>
             <ChevronDown className="size-5 text-gold" />
           </Button>
+
+          {role === 'admin' && (
+            <Button
+              variant="outline"
+              onClick={openCreate}
+              className="flex h-auto items-center gap-2 rounded-full border-gold/80 bg-black/40 px-5 py-3 text-sm font-bold text-gold hover:bg-black/60"
+            >
+              <UserPlus className="size-5" />
+              Nuevo participante
+            </Button>
+          )}
 
           <Button
             variant="outline"
@@ -177,6 +211,14 @@ export function Home() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onRegister={view.addParticipant}
+      />
+
+      <ParticipantFormDialog
+        key={`${formDialogOpen}-${editingParticipant?.id ?? 'new'}`}
+        open={formDialogOpen}
+        onOpenChange={setFormDialogOpen}
+        participant={editingParticipant}
+        onSave={handleSaveParticipant}
       />
     </main>
   )
