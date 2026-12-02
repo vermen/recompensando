@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { UserRound } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -6,14 +7,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useParticipantAvatarUrl } from '@/hooks/useParticipantAvatarUrl'
 import type { ParticipantInput, ParticipantRecord } from '@/lib/participantRepository.ts'
+import { participantAvatarAccept, prepareParticipantAvatar } from '@/lib/prepareParticipantAvatar'
 import type { ParticipantType } from '@/types/family'
+
+export type ParticipantAvatarChange =
+  | { type: 'keep' }
+  | { type: 'replace'; image: Blob }
+  | { type: 'remove' }
 
 type ParticipantFormDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   participant: ParticipantRecord | null
-  onSave: (input: ParticipantInput) => Promise<void>
+  onSave: (input: ParticipantInput, avatarChange: ParticipantAvatarChange) => Promise<void>
 }
 
 type FormState = {
@@ -93,9 +101,46 @@ export function ParticipantFormDialog({
   const [form, setForm] = useState<FormState>(() => toForm(participant))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [avatarChange, setAvatarChange] = useState<ParticipantAvatarChange>({ type: 'keep' })
+  const [photoError, setPhotoError] = useState('')
+  const [processingPhoto, setProcessingPhoto] = useState(false)
+  const [failedPreview, setFailedPreview] = useState<string | null>(null)
+  const hasSavedPhoto = Boolean(participant?.avatarPath || participant?.avatarUrl)
+  const savedPath = avatarChange.type === 'keep' ? participant?.avatarPath : null
+  const previewUrl = useParticipantAvatarUrl(
+    avatarChange.type === 'replace' ? avatarChange.image : savedPath ?? null,
+  )
+  const legacyUrl =
+    avatarChange.type === 'keep' && !savedPath ? participant?.avatarUrl : null
+  const photoUrl = previewUrl ?? legacyUrl
+  const busy = saving || processingPhoto
+
+  function changePhoto(change: ParticipantAvatarChange) {
+    setAvatarChange(change)
+    setPhotoError('')
+  }
+
+  const handlePhotoSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+
+    setPhotoError('')
+    setProcessingPhoto(true)
+    try {
+      const image = await prepareParticipantAvatar(file)
+      setAvatarChange({ type: 'replace', image })
+    } catch (photoError: unknown) {
+      setPhotoError(photoError instanceof Error ? photoError.message : 'No se pudo preparar la foto.')
+    } finally {
+      setProcessingPhoto(false)
+    }
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
+
     const parsed = parseForm(form)
     if ('error' in parsed) {
       setError(parsed.error)
@@ -105,7 +150,7 @@ export function ParticipantFormDialog({
     setSaving(true)
     setError('')
     try {
-      await onSave(parsed.input)
+      await onSave(parsed.input, avatarChange)
       onOpenChange(false)
     } catch (saveError: unknown) {
       setError(
@@ -119,7 +164,7 @@ export function ParticipantFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => !saving && onOpenChange(nextOpen)}>
       <DialogContent
         className="max-h-[85vh] w-[calc(100vw-2rem)] max-w-xl overflow-y-auto border-gold/60 bg-panel text-cream"
         aria-describedby="participant-form-description"
@@ -134,6 +179,64 @@ export function ParticipantFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+          <div className="flex items-start gap-3 sm:col-span-2">
+            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-panel-raised text-gold">
+              {photoUrl && failedPreview !== photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt="Vista previa de la foto"
+                  className="size-full object-cover"
+                  onError={() => setFailedPreview(photoUrl)}
+                />
+              ) : (
+                <UserRound className="size-7" aria-hidden="true" />
+              )}
+            </div>
+            <div className="grid min-w-0 flex-1 gap-1">
+              <label className="text-sm font-semibold" htmlFor="participant-form-photo">
+                Foto (opcional)
+              </label>
+              <input
+                id="participant-form-photo"
+                type="file"
+                accept={participantAvatarAccept}
+                disabled={busy}
+                aria-describedby="participant-form-photo-help"
+                className={`${fieldClass} text-sm`}
+                onChange={(event) => void handlePhotoSelect(event)}
+              />
+              <p id="participant-form-photo-help" className="text-xs text-muted">
+                JPG, PNG o WebP. Máximo 5 MB.
+              </p>
+              {processingPhoto && (
+                <p role="status" className="text-sm text-gold">Preparando foto…</p>
+              )}
+              {photoError && (
+                <p role="alert" className="text-sm text-red-400">{photoError}</p>
+              )}
+              <div className="flex flex-wrap gap-x-3 text-sm text-gold">
+                {hasSavedPhoto && avatarChange.type !== 'remove' && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => changePhoto({ type: 'remove' })}
+                  >
+                    Quitar foto
+                  </button>
+                )}
+                {avatarChange.type !== 'keep' && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => changePhoto({ type: 'keep' })}
+                  >
+                    Deshacer cambio
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <label className="grid gap-1 text-sm font-semibold" htmlFor="participant-form-name">
             Nombre
             <input
@@ -237,7 +340,7 @@ export function ParticipantFormDialog({
 
           <button
             type="submit"
-            disabled={saving}
+            disabled={busy}
             className="rounded-full bg-gold px-6 py-3 text-base font-extrabold text-ink transition hover:brightness-105 disabled:opacity-60 sm:col-span-2"
           >
             {saving ? 'Guardando…' : participant ? 'Guardar cambios' : 'Crear participante'}
