@@ -1,6 +1,6 @@
 # SPEC 14 — CRUD de participantes
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 05, SPEC 07, SPEC 08, SPEC 09, SPEC 12, SPEC 13
 > **Fecha:** 2026-12-02
 > **Objetivo:** Permitir que el rol `admin` administre participantes desde `/participantes` con alta, edición y baja lógica en Supabase, manteniendo la grilla de la home para asignar puntos.
@@ -93,21 +93,21 @@ No se crea política de `DELETE`: la baja es lógica con `active = false`. La po
 
 ## Criterios de aceptación
 
-- [ ] Existe una migración nueva con la columna `active` y políticas `INSERT` y `UPDATE` en `participants` restringidas a `admin`, y `supabase/schema.sql` las refleja.
-- [ ] Ninguna de las migraciones ya aplicadas fue modificada.
-- [ ] `fetchParticipants()` devuelve solo participantes activos y `fetchAllParticipants()` devuelve activos e inactivos con su estado.
-- [ ] Existen `ParticipantsPage.tsx`, `ParticipantFormDialog.tsx` y las operaciones nuevas en `participantRepository.ts` con las responsabilidades descritas.
-- [ ] El formulario exige `name`, `role` y `participantType`; rechaza tipos fuera de la lista y correos inválidos; normaliza el correo a minúsculas.
-- [ ] Un formulario válido crea un participante que persiste en Supabase y aparece en `/participantes` y en la grilla de la home.
-- [ ] Editar los campos persiste los cambios y se refleja en ambas grillas.
-- [ ] Dar de baja escribe `active = false`: la fila sigue en la BD, aparece como «Dada de baja» en `/participantes` y desaparece de la home.
-- [ ] No existe botón de reactivación ni de borrado físico en la UI.
-- [ ] Un usuario `member` que navegue a `/participantes` es redirigido a `/`.
-- [ ] Los errores de lectura o escritura muestran un mensaje y permiten reintentar.
-- [ ] La asignación de puntos, el reporte, las vistas y la RPC `assign_points` siguen funcionando igual que en la SPEC 11; el historial del participante dado de baja se conserva.
-- [ ] El botón «Unirme con invitación» de la home mantiene su comportamiento actual.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
-- [ ] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
+- [x] Existe una migración nueva con la columna `active` y políticas `INSERT` y `UPDATE` en `participants` restringidas a `admin`, y `supabase/schema.sql` las refleja.
+- [x] Ninguna de las migraciones ya aplicadas fue modificada.
+- [x] `fetchParticipants()` devuelve solo participantes activos y `fetchAllParticipants()` devuelve activos e inactivos con su estado.
+- [x] Existen `ParticipantsPage.tsx`, `ParticipantFormDialog.tsx` y las operaciones nuevas en `participantRepository.ts` con las responsabilidades descritas.
+- [x] El formulario exige `name`, `role` y `participantType`; rechaza tipos fuera de la lista y correos inválidos; normaliza el correo a minúsculas.
+- [x] Un formulario válido crea un participante que persiste en Supabase y aparece en `/participantes` y en la grilla de la home.
+- [x] Editar los campos persiste los cambios y se refleja en ambas grillas.
+- [x] Dar de baja escribe `active = false`: la fila sigue en la BD, aparece como «Dada de baja» en `/participantes` y desaparece de la home.
+- [x] No existe botón de reactivación ni de borrado físico en la UI.
+- [x] Un usuario `member` que navegue a `/participantes` es redirigido a `/`.
+- [x] Los errores de lectura o escritura muestran un mensaje y permiten reintentar.
+- [x] La asignación de puntos, el reporte, las vistas y la RPC `assign_points` siguen funcionando igual que en la SPEC 11; el historial del participante dado de baja se conserva.
+- [x] El botón «Unirme con invitación» de la home mantiene su comportamiento actual.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
 
 ## Decisiones
 
