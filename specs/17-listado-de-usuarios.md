@@ -29,12 +29,20 @@
 
 ## Criterios de aceptación
 
-- [ ] Un `admin` ve cuentas de ambos roles con su correo de acceso y vínculo, ordenadas por correo. No aparecen cuentas sin rol.
+- [x] Un `admin` ve cuentas de ambos roles con su correo de acceso y vínculo, ordenadas por correo. No aparecen cuentas sin rol.
 - [ ] Los estados «Sin vincular» y «Dado de baja» se distinguen y no se confunden con el rol de acceso.
 - [ ] Un `member` no ve el enlace, no puede abrir `/usuarios` por URL directa y no puede obtener el listado llamando a la RPC. Una sesión anónima tampoco obtiene datos.
-- [ ] Solo se devuelven los campos previstos. No se exponen metadatos de autenticación ni claves privilegiadas.
-- [ ] El listado no permite altas, invitaciones, edición, vinculación ni cambios de rol.
+- [x] Solo se devuelven los campos previstos. No se exponen metadatos de autenticación ni claves privilegiadas.
+- [x] El listado no permite altas, invitaciones, edición, vinculación ni cambios de rol.
 - [ ] `npm run lint` y `npm run build` pasan. Se verifica con sesiones `admin`, `member` y sin sesión.
+
+## Evidencia de verificación
+
+- `npm run lint` y `npm run build` pasaron.
+- La prueba local de la migración confirmó el orden por correo, la exclusión de cuentas sin rol, los vínculos nulos y los perfiles inactivos. Las pruebas del repositorio cubrieron respuesta vacía, cancelación y acceso denegado.
+- Migración `20261202235048_list_app_users` aplicada en Supabase. Una prueba SQL de solo lectura verificó que `admin` obtiene el listado y que se deniega a `member` y `anon`. La API devolvió HTTP 401 al invocarla sin sesión.
+- El usuario confirmó que, en el navegador con su sesión `admin`, vio su cuenta y la de tester en «Usuarios».
+- Falta verificar en el navegador el acceso por URL directa como `member` y sin sesión.
 
 ## Decisiones
 
