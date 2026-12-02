@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Home } from '@/components/features/Home.tsx'
 import { GoodActionsPage } from '@/components/features/good-actions/GoodActionsPage.tsx'
-import { PlaceholderPage } from '@/components/features/PlaceholderPage.tsx'
+import { UsersPage } from '@/components/features/users/UsersPage.tsx'
 import { Login } from '@/components/features/auth/Login.tsx'
 import { ActivarCuenta } from '@/components/features/auth/ActivarCuenta.tsx'
 import { AppLayout } from '@/components/layout/AppLayout.tsx'
@@ -28,7 +28,14 @@ export const router = createBrowserRouter([
           </RequireAdmin>
         ),
       },
-      { path: '/usuarios', element: <PlaceholderPage title="Usuarios" /> },
+      {
+        path: '/usuarios',
+        element: (
+          <RequireAdmin>
+            <UsersPage />
+          </RequireAdmin>
+        ),
+      },
     ],
   },
   {
