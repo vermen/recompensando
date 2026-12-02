@@ -104,6 +104,18 @@ export async function fetchAllParticipants(): Promise<ParticipantRecord[]> {
   return ((data ?? []) as ParticipantRow[]).map(toRecord)
 }
 
+export async function isParticipantAvatarReferenced(path: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('participants')
+    .select('id')
+    .eq('avatar_path', path)
+    .maybeSingle()
+
+  if (error) throw error
+
+  return data !== null
+}
+
 export async function createParticipant(input: ParticipantInput): Promise<ParticipantRecord> {
   const { data, error } = await supabase
     .from('participants')

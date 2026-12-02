@@ -1,5 +1,10 @@
 export type ParticipantType = 'nuclear' | 'familiar' | 'amigo'
 
+export type ParticipantAvatarChange =
+  | { type: 'keep' }
+  | { type: 'replace'; image: Blob }
+  | { type: 'remove' }
+
 export type Member = {
   id: string
   name: string

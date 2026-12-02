@@ -3,19 +3,18 @@ import { Award, ChevronDown, Loader2, UserPlus } from 'lucide-react'
 import { defaultMemberId } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import {
-  createParticipant,
   deactivateParticipant,
   fetchAllParticipants,
   fetchParticipants,
-  updateParticipant,
   type ParticipantInput,
   type ParticipantRecord,
 } from '@/lib/participantRepository'
 import { fetchCatalog, fetchPointsByParticipant } from '@/lib/pointsRepository'
 import type { PointsCatalog } from '@/lib/pointsRepository'
+import { saveParticipantWithAvatar } from '@/lib/saveParticipantWithAvatar'
 import { fetchCurrentUserRole } from '@/lib/userRoleRepository'
 import type { UserRole } from '@/lib/userRoleRepository'
-import type { Member, PointsSummary } from '@/types/family'
+import type { Member, ParticipantAvatarChange, PointsSummary } from '@/types/family'
 import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
@@ -100,12 +99,11 @@ export function Home() {
     setFormDialogOpen(true)
   }
 
-  const handleSaveParticipant = async (input: ParticipantInput) => {
-    if (editingParticipant) {
-      await updateParticipant(editingParticipant.id, input)
-    } else {
-      await createParticipant(input)
-    }
+  const handleSaveParticipant = async (
+    input: ParticipantInput,
+    avatarChange: ParticipantAvatarChange,
+  ) => {
+    await saveParticipantWithAvatar(input, avatarChange, editingParticipant)
     await loadAll()
   }
 

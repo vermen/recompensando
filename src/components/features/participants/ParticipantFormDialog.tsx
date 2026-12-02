@@ -10,12 +10,7 @@ import {
 import { useParticipantAvatarUrl } from '@/hooks/useParticipantAvatarUrl'
 import type { ParticipantInput, ParticipantRecord } from '@/lib/participantRepository.ts'
 import { participantAvatarAccept, prepareParticipantAvatar } from '@/lib/prepareParticipantAvatar'
-import type { ParticipantType } from '@/types/family'
-
-export type ParticipantAvatarChange =
-  | { type: 'keep' }
-  | { type: 'replace'; image: Blob }
-  | { type: 'remove' }
+import type { ParticipantAvatarChange, ParticipantType } from '@/types/family'
 
 type ParticipantFormDialogProps = {
   open: boolean
