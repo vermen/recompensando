@@ -34,10 +34,10 @@ React 19 + Vite 8 + TypeScript 6 SPA. Sin backend ni Supabase conectado; routing
 
 ## Estado del proyecto
 
-- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos, 07 tabla `participants` en Supabase, 08 usuario staff y rol admin, 09 conexión de React con Supabase y login real, 10 esquema de puntos en Supabase, 11 conexión de React con puntos en Supabase, 12 sidebar y navegación por módulos.
-- Spec en borrador: 13 CRUD de buenas acciones.
+- Specs implementadas: 01 home, 02 interfaz cinematográfica, 03 login, 04 activación + router + proxy, 05 familiares y amigos, 06 asignación múltiple de puntos, 07 tabla `participants` en Supabase, 08 usuario staff y rol admin, 09 conexión de React con Supabase y login real, 10 esquema de puntos en Supabase, 11 conexión de React con puntos en Supabase, 12 sidebar y navegación por módulos, 13 CRUD de buenas acciones.
+- Sin specs en borrador.
 - La grilla muestra participantes nucleares, familiares y amigos. «Agregar Puntos» permite marcar varias buenas acciones y asignar la suma. Cabecera y totales del reporte se derivan del participante seleccionado.
-- Persistencia actual: los 8 participantes base, el catálogo, las recompensas, los puntos y el historial se leen de Supabase; los participantes agregados con código mock siguen en `localStorage` (`recompensando:participantes:v1`) y no pueden recibir puntos. Las asignaciones se escriben con la RPC `assign_points`, que exige rol `admin`. El login usa Supabase Auth.
+- Persistencia actual: los 8 participantes base, el catálogo, las recompensas, los puntos y el historial se leen de Supabase; los participantes agregados con código mock siguen en `localStorage` (`recompensando:participantes:v1`) y no pueden recibir puntos. Las asignaciones se escriben con la RPC `assign_points`, que exige rol `admin`. El login usa Supabase Auth. El catálogo de buenas acciones se administra en `/buenas-acciones` (solo `admin`) y las bajas son lógicas (`active = false`).
 - UI con shadcn/ui en `src/components/ui/` y `components.json`. No activar los bloques shadcn del dashboard de Supabase: ya existen esos componentes.
 
 ## Base de datos

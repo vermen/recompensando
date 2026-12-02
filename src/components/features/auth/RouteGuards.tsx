@@ -24,21 +24,18 @@ export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const { session } = useAuthSession()
   const userId = session?.user.id
-  const [role, setRole] = useState<UserRole | null | undefined>(undefined)
+  const [resolved, setResolved] = useState<{ userId: string; role: UserRole | null } | null>(null)
 
   useEffect(() => {
-    if (!userId) {
-      setRole(null)
-      return
-    }
+    if (!userId) return
 
     let active = true
     fetchCurrentUserRole()
-      .then((next) => {
-        if (active) setRole(next)
+      .then((role) => {
+        if (active) setResolved({ userId, role })
       })
       .catch(() => {
-        if (active) setRole(null)
+        if (active) setResolved({ userId, role: null })
       })
 
     return () => {
@@ -46,8 +43,9 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
     }
   }, [userId])
 
-  if (role === undefined) return null
-  if (role !== 'admin') return <Navigate to="/" replace />
+  if (!userId) return <Navigate to="/" replace />
+  if (!resolved || resolved.userId !== userId) return null
+  if (resolved.role !== 'admin') return <Navigate to="/" replace />
 
   return <>{children}</>
 }

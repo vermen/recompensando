@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ActionIcon, goodActionIconNames } from '@/components/ui/action-icon.tsx'
 import {
   Dialog,
@@ -28,6 +28,12 @@ const emptyForm: FormState = {
   icon: goodActionIconNames[0] ?? 'Heart',
 }
 
+function toForm(action: GoodActionRecord | null): FormState {
+  return action
+    ? { label: action.label, points: String(action.points), icon: action.icon }
+    : emptyForm
+}
+
 const fieldClass =
   'w-full rounded-lg border border-line bg-panel-raised px-3 py-2 text-cream placeholder:text-muted focus:border-gold focus:outline-none'
 
@@ -53,19 +59,9 @@ export function GoodActionDialog({
   action,
   onSave,
 }: GoodActionDialogProps) {
-  const [form, setForm] = useState<FormState>(emptyForm)
+  const [form, setForm] = useState<FormState>(() => toForm(action))
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    setForm(
-      action
-        ? { label: action.label, points: String(action.points), icon: action.icon }
-        : emptyForm,
-    )
-    setError('')
-  }, [open, action])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

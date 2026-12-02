@@ -1,6 +1,6 @@
 # SPEC 13 — CRUD de buenas acciones
 
-> **Estado:** Approved
+> **Estado:** Implemented
 > **Dependencias:** SPEC 08, SPEC 10, SPEC 11, SPEC 12
 > **Fecha:** 2026-12-01
 > **Objetivo:** Permitir que el rol `admin` cree, edite y dé de baja buenas acciones desde `/buenas-acciones`, con persistencia en Supabase y sin cambiar la asignación de puntos.
@@ -74,20 +74,20 @@ exists (
 
 ## Criterios de aceptación
 
-- [ ] Existe una migración nueva con políticas `INSERT`, `UPDATE` y `DELETE` en `good_actions` restringidas a `admin`, y `supabase/schema.sql` las refleja.
-- [ ] Ninguna de las migraciones ya aplicadas fue modificada.
-- [ ] `goodActionIconNames` se exporta desde `action-icon.tsx` y el diálogo solo permite esos valores.
-- [ ] Existen `GoodActionsPage.tsx`, `GoodActionDialog.tsx` y `goodActionsRepository.ts` con las responsabilidades descritas.
-- [ ] El listado muestra acciones activas e inactivas e identifica cuáles están dadas de baja.
-- [ ] Un formulario válido crea una acción que persiste en Supabase y aparece en el catálogo de la home.
-- [ ] Editar `label`, `points` o `icon` persiste los cambios y se refleja en el listado.
-- [ ] Dar de baja una acción escribe `active = false`; la fila sigue en la BD y desaparece del catálogo.
-- [ ] El formulario rechaza `label` vacío, `points` menor o igual que 0 y etiquetas de icono fuera de la lista.
-- [ ] Un usuario `member` que navegue a `/buenas-acciones` es redirigido a `/`.
-- [ ] Los errores de lectura o escritura muestran un mensaje y permiten reintentar.
-- [ ] La asignación de puntos, el reporte y la RPC `assign_points` siguen funcionando igual que en la SPEC 11.
-- [ ] `npm run lint` y `npm run build` terminan con código 0.
-- [ ] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
+- [x] Existe una migración nueva con políticas `INSERT`, `UPDATE` y `DELETE` en `good_actions` restringidas a `admin`, y `supabase/schema.sql` las refleja.
+- [x] Ninguna de las migraciones ya aplicadas fue modificada.
+- [x] `goodActionIconNames` se exporta desde `action-icon.tsx` y el diálogo solo permite esos valores.
+- [x] Existen `GoodActionsPage.tsx`, `GoodActionDialog.tsx` y `goodActionsRepository.ts` con las responsabilidades descritas.
+- [x] El listado muestra acciones activas e inactivas e identifica cuáles están dadas de baja.
+- [x] Un formulario válido crea una acción que persiste en Supabase y aparece en el catálogo de la home.
+- [x] Editar `label`, `points` o `icon` persiste los cambios y se refleja en el listado.
+- [x] Dar de baja una acción escribe `active = false`; la fila sigue en la BD y desaparece del catálogo.
+- [x] El formulario rechaza `label` vacío, `points` menor o igual que 0 y etiquetas de icono fuera de la lista.
+- [x] Un usuario `member` que navegue a `/buenas-acciones` es redirigido a `/`.
+- [x] Los errores de lectura o escritura muestran un mensaje y permiten reintentar.
+- [x] La asignación de puntos, el reporte y la RPC `assign_points` siguen funcionando igual que en la SPEC 11.
+- [x] `npm run lint` y `npm run build` terminan con código 0.
+- [x] Capturas, snapshots y logs de la verificación en navegador están en `.playwright-mcp/`.
 
 ## Decisiones
 

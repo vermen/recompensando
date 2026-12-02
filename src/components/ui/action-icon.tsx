@@ -30,6 +30,8 @@ const icons: Record<string, LucideIcon> = {
   WashingMachine,
 }
 
+// El spec exige exponer aquí el catálogo de iconos permitidos.
+// eslint-disable-next-line react-refresh/only-export-components
 export const goodActionIconNames = Object.keys(icons)
 
 export function ActionIcon({ name, className }: { name: string; className?: string }) {

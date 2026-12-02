@@ -34,6 +34,8 @@ export function GoodActionsPage() {
   }, [])
 
   useEffect(() => {
+    // La carga inicial ocurre al montar; load es estable y no crea un ciclo.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load()
   }, [load])
 
@@ -141,6 +143,7 @@ export function GoodActionsPage() {
       )}
 
       <GoodActionDialog
+        key={`${dialogOpen}-${editing?.id ?? 'new'}`}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         action={editing}
