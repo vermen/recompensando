@@ -5,6 +5,14 @@
 -- Tipos
 create type participant_type as enum ('nuclear', 'familiar', 'amigo');
 create type invitation_status as enum ('pendiente', 'usada', 'expirada');
+create type app_role as enum ('admin', 'member');
+
+-- Roles de acceso
+create table user_roles (
+  auth_user_id uuid primary key references auth.users(id) on delete cascade,
+  role app_role not null default 'member',
+  created_at timestamptz not null default now()
+);
 
 -- Participantes
 create table participants (
@@ -159,12 +167,17 @@ from nueva_asignacion,
      (values ('bed', 30), ('dishes', 50)) as seleccion(action_id, points);
 
 -- Seguridad (RLS)
+alter table user_roles enable row level security;
 alter table participants enable row level security;
 alter table good_actions enable row level security;
 alter table point_assignments enable row level security;
 alter table point_assignment_items enable row level security;
 alter table rewards enable row level security;
 alter table invitations enable row level security;
+
+create policy "leer propio rol" on user_roles
+  for select to authenticated
+  using ((select auth.uid()) = auth_user_id);
 
 create policy "leer participantes" on participants
   for select to authenticated using (true);
@@ -225,6 +238,68 @@ create policy "solo admin borra fotos de participantes"
     bucket_id = 'participant-avatars'
     and (select role from public.user_roles where auth_user_id = (select auth.uid())) = 'admin'
   );
+
+-- Listado administrativo de cuentas (SPEC 17)
+create schema private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+
+create function private.list_app_users()
+returns table (
+  auth_user_id uuid,
+  email text,
+  role public.app_role,
+  participant_id uuid,
+  participant_name text,
+  participant_active boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1
+    from public.user_roles as roles
+    where roles.auth_user_id = (select auth.uid()) and roles.role = 'admin'
+  ) then
+    raise insufficient_privilege using message = 'Solo un administrador puede consultar los usuarios.';
+  end if;
+
+  return query
+  select roles.auth_user_id, users.email::text, roles.role,
+         participants.id, participants.name, participants.active
+  from public.user_roles as roles
+  join auth.users as users on users.id = roles.auth_user_id
+  left join public.participants as participants on participants.auth_user_id = roles.auth_user_id
+  where roles.role in ('admin', 'member');
+end;
+$$;
+
+create function public.list_app_users()
+returns table (
+  auth_user_id uuid,
+  email text,
+  role public.app_role,
+  participant_id uuid,
+  participant_name text,
+  participant_active boolean
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select *
+  from private.list_app_users() as accounts
+  order by lower(accounts.email) nulls last, accounts.auth_user_id;
+$$;
+
+revoke all on function private.list_app_users() from public, anon, authenticated;
+revoke all on function public.list_app_users() from public, anon, authenticated;
+grant execute on function private.list_app_users() to authenticated;
+grant execute on function public.list_app_users() to authenticated;
 
 create policy "leer catálogos" on good_actions
   for select to authenticated using (true);
