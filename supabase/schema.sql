@@ -14,6 +14,8 @@ create table participants (
   role text not null,
   trait text not null,
   avatar_url text,
+  avatar_path text unique constraint participants_avatar_path_format
+    check (avatar_path ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}[.]webp$'),
   participant_type participant_type not null default 'nuclear',
   birth_date date,
   relationship text,
@@ -27,6 +29,7 @@ create table participants (
 comment on column participants.role is 'Etiqueta visible: Papá, Hija, Familiar, Amigo...';
 comment on column participants.trait is 'Frase del perfil: Corazón del hogar, Líder del hogar...';
 comment on column participants.relationship is 'Vínculo en texto libre: Primo, Amiga del cole...';
+comment on column participants.avatar_path is 'Ruta del objeto en el bucket privado participant-avatars.';
 
 -- Catálogo de buenas acciones
 create table good_actions (
@@ -188,6 +191,39 @@ create policy "solo admin edita participantes" on participants
       select 1 from public.user_roles
       where auth_user_id = (select auth.uid()) and role = 'admin'
     )
+  );
+
+-- Fotos privadas de participantes (SPEC 16)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('participant-avatars', 'participant-avatars', false, 1048576, array['image/webp']);
+
+create policy "leer fotos de participantes"
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'participant-avatars'
+    and case (select role from public.user_roles where auth_user_id = (select auth.uid()))
+      when 'admin' then true
+      when 'member' then exists (
+        select 1 from public.participants
+        where active and avatar_path = storage.objects.name
+      )
+      else false
+    end
+  );
+
+create policy "solo admin sube fotos de participantes"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'participant-avatars'
+    and name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}[.]webp$'
+    and (select role from public.user_roles where auth_user_id = (select auth.uid())) = 'admin'
+  );
+
+create policy "solo admin borra fotos de participantes"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'participant-avatars'
+    and (select role from public.user_roles where auth_user_id = (select auth.uid())) = 'admin'
   );
 
 create policy "leer catálogos" on good_actions
