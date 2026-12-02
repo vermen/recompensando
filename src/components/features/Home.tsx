@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/button'
 import { FamilyHouseIcon } from '@/components/ui/family-house-icon'
 import { ActionsPanel } from '@/components/features/ActionsPanel.tsx'
 import { MemberCard } from '@/components/features/MemberCard.tsx'
-import { ParticipantDialog } from '@/components/features/ParticipantDialog.tsx'
 import { ParticipantFormDialog } from '@/components/features/participants/ParticipantFormDialog.tsx'
 import { PointsReport } from '@/components/features/PointsReport.tsx'
 
@@ -52,7 +51,6 @@ export function Home() {
     () => fetchPointsByParticipant().then(setPointsByParticipant),
     [],
   )
-  const [dialogOpen, setDialogOpen] = useState(false)
   const [formDialogOpen, setFormDialogOpen] = useState(false)
   const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
   const [showInactive, setShowInactive] = useState(false)
@@ -197,14 +195,6 @@ export function Home() {
             </Button>
           )}
 
-          <Button
-            variant="outline"
-            onClick={() => setDialogOpen(true)}
-            className="flex h-auto items-center gap-2 rounded-full border-gold/80 bg-black/40 px-5 py-3 text-sm font-bold text-gold hover:bg-black/60"
-          >
-            <UserPlus className="size-5" />
-            Unirme con invitación
-          </Button>
         </div>
       </header>
 
@@ -282,12 +272,6 @@ export function Home() {
         error={view.error}
         onChangeMonthFilter={view.changeMonthFilter}
         onClose={view.closePanel}
-      />
-
-      <ParticipantDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onRegister={view.addParticipant}
       />
 
       <ParticipantFormDialog
