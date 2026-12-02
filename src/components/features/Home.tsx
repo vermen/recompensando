@@ -117,6 +117,7 @@ export function Home() {
   const handleDeactivate = async (participant: ParticipantRecord) => {
     try {
       await deactivateParticipant(participant.id)
+      if (view.selectedMemberId === participant.id) view.clearMember()
       await loadAll()
     } catch (error: unknown) {
       setLoadError(

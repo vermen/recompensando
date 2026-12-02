@@ -146,6 +146,16 @@ export function useFamilyView(
     }))
   }
 
+  const clearMember = () => {
+    setHistory([])
+    setMonthlyTotal(0)
+    setState({
+      selectedMemberId: null,
+      selectedActionIds: [],
+      activePanel: 'none',
+    })
+  }
+
   const changeMonthFilter = (next: MonthFilter) => {
     setMonthFilter(next)
     if (state.selectedMemberId) void loadHistory(state.selectedMemberId, next)
@@ -216,6 +226,7 @@ export function useFamilyView(
     error,
     isSaving,
     selectMember,
+    clearMember,
     toggleAction,
     openReport,
     closePanel,
