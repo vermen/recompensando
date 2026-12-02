@@ -1,6 +1,21 @@
 import { supabase } from '@/lib/supabase'
 import type { Member, ParticipantType } from '@/types/family'
 
+export type ParticipantInput = {
+  name: string
+  role: string
+  trait: string | null
+  participantType: ParticipantType
+  birthDate: string | null
+  relationship: string | null
+  email: string | null
+}
+
+export type ParticipantRecord = ParticipantInput & {
+  id: string
+  active: boolean
+}
+
 type ParticipantRow = {
   id: string
   name: string
@@ -12,12 +27,43 @@ type ParticipantRow = {
   relationship: string | null
   email: string | null
   invited_by: string | null
+  active: boolean
+}
+
+const columns =
+  'id,name,role,trait,avatar_url,participant_type,birth_date,relationship,email,invited_by,active'
+
+function toRowInput(input: ParticipantInput) {
+  return {
+    name: input.name.trim(),
+    role: input.role.trim(),
+    trait: input.trait?.trim() ?? '',
+    participant_type: input.participantType,
+    birth_date: input.birthDate || null,
+    relationship: input.relationship?.trim() || null,
+    email: input.email?.trim().toLowerCase() || null,
+  }
+}
+
+function toRecord(row: ParticipantRow): ParticipantRecord {
+  return {
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    trait: row.trait || null,
+    participantType: row.participant_type,
+    birthDate: row.birth_date,
+    relationship: row.relationship,
+    email: row.email,
+    active: row.active,
+  }
 }
 
 export async function fetchParticipants(): Promise<Member[]> {
   const { data, error } = await supabase
     .from('participants')
-    .select('id,name,role,trait,avatar_url,participant_type,birth_date,relationship,email,invited_by')
+    .select(columns)
+    .eq('active', true)
     .order('name', { ascending: true })
 
   if (error) throw error
@@ -35,4 +81,53 @@ export async function fetchParticipants(): Promise<Member[]> {
     email: row.email ?? undefined,
     invitedBy: row.invited_by ?? undefined,
   }))
+}
+
+export async function fetchAllParticipants(): Promise<ParticipantRecord[]> {
+  const { data, error } = await supabase
+    .from('participants')
+    .select(columns)
+    .order('active', { ascending: false })
+    .order('name', { ascending: true })
+
+  if (error) throw error
+
+  return ((data ?? []) as ParticipantRow[]).map(toRecord)
+}
+
+export async function createParticipant(input: ParticipantInput): Promise<ParticipantRecord> {
+  const { data, error } = await supabase
+    .from('participants')
+    .insert(toRowInput(input))
+    .select(columns)
+    .single()
+
+  if (error) throw error
+
+  return toRecord(data as ParticipantRow)
+}
+
+export async function updateParticipant(
+  id: string,
+  input: ParticipantInput,
+): Promise<ParticipantRecord> {
+  const { data, error } = await supabase
+    .from('participants')
+    .update(toRowInput(input))
+    .eq('id', id)
+    .select(columns)
+    .single()
+
+  if (error) throw error
+
+  return toRecord(data as ParticipantRow)
+}
+
+export async function deactivateParticipant(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('participants')
+    .update({ active: false })
+    .eq('id', id)
+
+  if (error) throw error
 }
