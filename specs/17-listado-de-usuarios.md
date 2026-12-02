@@ -1,6 +1,6 @@
 # SPEC 17 — Listado de usuarios
 
-> **Estado:** Draft  
+> **Estado:** Approved  
 > **Dependencias:** SPEC 07, SPEC 08, SPEC 09, SPEC 12  
 > **Fecha:** 2026-12-02  
 > **Objetivo:** Permitir que un administrador consulte en «Usuarios» las cuentas `admin` y `member` y su vínculo con los participantes.
