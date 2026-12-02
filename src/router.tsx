@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { Home } from '@/components/features/Home.tsx'
 import { GoodActionsPage } from '@/components/features/good-actions/GoodActionsPage.tsx'
-import { ParticipantsPage } from '@/components/features/participants/ParticipantsPage.tsx'
 import { PlaceholderPage } from '@/components/features/PlaceholderPage.tsx'
 import { Login } from '@/components/features/auth/Login.tsx'
 import { ActivarCuenta } from '@/components/features/auth/ActivarCuenta.tsx'
@@ -26,14 +25,6 @@ export const router = createBrowserRouter([
         element: (
           <RequireAdmin>
             <GoodActionsPage />
-          </RequireAdmin>
-        ),
-      },
-      {
-        path: '/participantes',
-        element: (
-          <RequireAdmin>
-            <ParticipantsPage />
           </RequireAdmin>
         ),
       },
