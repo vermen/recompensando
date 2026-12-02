@@ -4,6 +4,8 @@ import { defaultMemberId } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import {
   createParticipant,
+  deactivateParticipant,
+  fetchAllParticipants,
   fetchParticipants,
   updateParticipant,
   type ParticipantInput,
@@ -22,6 +24,21 @@ import { ParticipantDialog } from '@/components/features/ParticipantDialog.tsx'
 import { ParticipantFormDialog } from '@/components/features/participants/ParticipantFormDialog.tsx'
 import { PointsReport } from '@/components/features/PointsReport.tsx'
 
+function toMember(participant: ParticipantRecord): Member {
+  return {
+    id: participant.id,
+    name: participant.name,
+    role: participant.role,
+    avatar: '',
+    points: 0,
+    trait: participant.trait ?? '',
+    type: participant.participantType,
+    birthDate: participant.birthDate ?? undefined,
+    relationship: participant.relationship ?? undefined,
+    email: participant.email ?? undefined,
+  }
+}
+
 export function Home() {
   const [remoteParticipants, setRemoteParticipants] = useState<Member[]>([])
   const [catalog, setCatalog] = useState<PointsCatalog | null>(null)
@@ -35,15 +52,18 @@ export function Home() {
     () => fetchPointsByParticipant().then(setPointsByParticipant),
     [],
   )
-  const view = useFamilyView(remoteParticipants, {
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [formDialogOpen, setFormDialogOpen] = useState(false)
+  const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
+  const [showInactive, setShowInactive] = useState(false)
+  const [allParticipants, setAllParticipants] = useState<ParticipantRecord[]>([])
+  const visibleMembers = showInactive ? allParticipants.map(toMember) : remoteParticipants
+  const view = useFamilyView(visibleMembers, {
     pointsByParticipant,
     actions: catalog?.actions ?? [],
     role,
     onAssigned: reloadPoints,
   })
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [formDialogOpen, setFormDialogOpen] = useState(false)
-  const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const reportMember =
@@ -53,13 +73,15 @@ export function Home() {
     setLoading(true)
     setLoadError(null)
     try {
-      const [participants, nextCatalog, nextRole] = await Promise.all([
+      const [participants, nextCatalog, nextRole, all] = await Promise.all([
         fetchParticipants(),
         fetchCatalog(),
         fetchCurrentUserRole(),
+        fetchAllParticipants(),
         reloadPoints(),
       ])
       setRemoteParticipants(participants)
+      setAllParticipants(all)
       setCatalog(nextCatalog)
       setRole(nextRole)
     } catch (error: unknown) {
@@ -88,6 +110,26 @@ export function Home() {
     }
     await loadAll()
   }
+
+  const openEdit = (participant: ParticipantRecord) => {
+    setEditingParticipant(participant)
+    setFormDialogOpen(true)
+  }
+
+  const handleDeactivate = async (participant: ParticipantRecord) => {
+    try {
+      await deactivateParticipant(participant.id)
+      await loadAll()
+    } catch (error: unknown) {
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : `No se pudo dar de baja a ${participant.name}`,
+      )
+    }
+  }
+
+  const recordsById = new Map(allParticipants.map((participant) => [participant.id, participant]))
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
@@ -168,16 +210,51 @@ export function Home() {
 
       <section
         aria-label="Participantes de Recompensando"
-        className="relative z-10 mx-auto grid max-w-[1500px] grid-cols-1 gap-5 px-6 pb-16 sm:px-10 md:grid-cols-2 family-grid"
+        className="relative z-10 mx-auto max-w-[1500px] px-6 pb-16 sm:px-10"
       >
-        {view.participants.map((member) => (
-          <MemberCard
-            key={member.id}
-            member={member}
-            active={view.selectedMemberId === member.id}
-            onClick={() => view.selectMember(member.id)}
-          />
-        ))}
+        {role === 'admin' && (
+          <div className="mb-5 flex justify-end">
+            <label className="flex items-center gap-2 rounded-full border border-gold/40 bg-black/40 px-4 py-2 text-xs font-bold text-gold/80">
+              <input
+                type="checkbox"
+                checked={showInactive}
+                onChange={(event) => setShowInactive(event.target.checked)}
+                className="size-3.5 accent-gold"
+              />
+              Mostrar dados de baja
+            </label>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 family-grid">
+          {view.participants.map((member) => {
+            const record = recordsById.get(member.id)
+            const inactive = record ? !record.active : false
+
+            return (
+              <div key={member.id} className="relative">
+                {inactive && (
+                  <span className="absolute left-3 top-3 z-20 rounded-full border border-line bg-black/60 px-2 py-1 text-[11px] font-bold text-cream/70">
+                    Dada de baja
+                  </span>
+                )}
+                <MemberCard
+                  member={member}
+                  active={view.selectedMemberId === member.id}
+                  onClick={inactive ? undefined : () => view.selectMember(member.id)}
+                  onEdit={
+                    role === 'admin' && record ? () => openEdit(record) : undefined
+                  }
+                  onDeactivate={
+                    role === 'admin' && record?.active
+                      ? () => void handleDeactivate(record)
+                      : undefined
+                  }
+                />
+              </div>
+            )
+          })}
+        </div>
       </section>
 
       <ActionsPanel

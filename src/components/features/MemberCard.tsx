@@ -18,7 +18,7 @@ import type { Member } from '@/types/family'
 type MemberCardProps = {
   member: Member
   active: boolean
-  onClick: () => void
+  onClick?: () => void
   onEdit?: () => void
   onDeactivate?: () => void
 }
@@ -72,16 +72,18 @@ export function MemberCard({
 
   return (
     <div className="group relative w-full rounded-[22px]">
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={active}
-        aria-label={`Seleccionar a ${member.name}`}
-        className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-      />
+      {onClick && (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-pressed={active}
+          aria-label={`Seleccionar a ${member.name}`}
+          className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+        />
+      )}
 
       {(onEdit || onDeactivate) && (
-        <div className="absolute right-3 top-3 z-20 flex gap-1">
+        <div className="absolute bottom-3 right-3 z-20 flex gap-1">
           {onEdit && (
             <button
               type="button"
@@ -126,11 +128,11 @@ export function MemberCard({
             </linearGradient>
           </defs>
           <path
-            d="M0 198 Q230 162 460 198 L460 260 L0 260 Z"
+            d="M0 170 Q230 134 460 170 L460 260 L0 260 Z"
             fill={`url(#wave-${member.id})`}
           />
           <path
-            d="M0 198 Q230 162 460 198"
+            d="M0 170 Q230 134 460 170"
             fill="none"
             stroke={theme.border}
             strokeOpacity="0.55"
@@ -170,7 +172,7 @@ export function MemberCard({
               </div>
             </div>
           </div>
-          <div className="relative z-10 mt-auto flex items-center gap-3 pt-6">
+          <div className="relative z-10 mt-auto flex items-center gap-3 pb-8 pr-24 pt-6 sm:pr-32">
             <TraitIcon className="size-6 shrink-0 text-white/80" />
             <span className="text-base text-white/90 sm:text-lg">{member.trait}</span>
           </div>
