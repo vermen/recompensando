@@ -30,6 +30,8 @@ const icons: Record<string, LucideIcon> = {
   WashingMachine,
 }
 
+export const goodActionIconNames = Object.keys(icons)
+
 export function ActionIcon({ name, className }: { name: string; className?: string }) {
   const Icon = icons[name] ?? Sparkles
   return <Icon className={className} aria-hidden="true" />
