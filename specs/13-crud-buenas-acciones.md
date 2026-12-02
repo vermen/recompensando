@@ -1,6 +1,6 @@
 # SPEC 13 — CRUD de buenas acciones
 
-> **Estado:** Draft
+> **Estado:** Approved
 > **Dependencias:** SPEC 08, SPEC 10, SPEC 11, SPEC 12
 > **Fecha:** 2026-12-01
 > **Objetivo:** Permitir que el rol `admin` cree, edite y dé de baja buenas acciones desde `/buenas-acciones`, con persistencia en Supabase y sin cambiar la asignación de puntos.
