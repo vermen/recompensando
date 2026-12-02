@@ -22,13 +22,21 @@ import { MemberCard } from '@/components/features/MemberCard.tsx'
 import { ParticipantFormDialog } from '@/components/features/participants/ParticipantFormDialog.tsx'
 import { PointsReport } from '@/components/features/PointsReport.tsx'
 
-function toMember(participant: ParticipantRecord): Member {
+const participantStatuses = [
+  { value: 'active', label: 'Activos' },
+  { value: 'inactive', label: 'Dados de baja' },
+] as const
+
+type ParticipantStatus = (typeof participantStatuses)[number]['value']
+
+function toMember(participant: ParticipantRecord, points: number): Member {
   return {
     id: participant.id,
     name: participant.name,
     role: participant.role,
-    avatar: '',
-    points: 0,
+    avatar: participant.avatarUrl ?? '',
+    avatarPath: participant.avatarPath ?? undefined,
+    points,
     trait: participant.trait ?? '',
     type: participant.participantType,
     birthDate: participant.birthDate ?? undefined,
@@ -52,10 +60,9 @@ export function Home() {
   )
   const [formDialogOpen, setFormDialogOpen] = useState(false)
   const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
-  const [showInactive, setShowInactive] = useState(false)
+  const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('active')
   const [allParticipants, setAllParticipants] = useState<ParticipantRecord[]>([])
-  const visibleMembers = showInactive ? allParticipants.map(toMember) : remoteParticipants
-  const view = useFamilyView(visibleMembers, {
+  const view = useFamilyView(remoteParticipants, {
     pointsByParticipant,
     actions: catalog?.actions ?? [],
     role,
@@ -65,6 +72,15 @@ export function Home() {
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const reportMember =
     selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
+  const viewingInactive = role === 'admin' && participantStatus === 'inactive'
+  const activeMembers = remoteParticipants.length > 0 ? view.participants : []
+  const visibleMembers = viewingInactive
+    ? allParticipants
+        .filter((participant) => !participant.active)
+        .map((participant) =>
+          toMember(participant, pointsByParticipant.get(participant.id)?.totalPoints ?? 0),
+        )
+    : activeMembers
 
   const loadAll = useCallback(async () => {
     setLoading(true)
@@ -202,21 +218,30 @@ export function Home() {
         className="relative z-10 mx-auto max-w-[1500px] px-6 pb-16 sm:px-10"
       >
         {role === 'admin' && (
-          <div className="mb-5 flex justify-end">
-            <label className="flex items-center gap-2 rounded-full border border-gold/40 bg-black/40 px-4 py-2 text-xs font-bold text-gold/80">
-              <input
-                type="checkbox"
-                checked={showInactive}
-                onChange={(event) => setShowInactive(event.target.checked)}
-                className="size-3.5 accent-gold"
-              />
-              Mostrar dados de baja
-            </label>
+          <div className="mb-5 flex justify-end gap-2" role="group" aria-label="Estado de participantes">
+            {participantStatuses.map(({ value, label }) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={participantStatus === value ? 'default' : 'outline'}
+                aria-pressed={participantStatus === value}
+                onClick={() => setParticipantStatus(value)}
+              >
+                {label}
+              </Button>
+            ))}
           </div>
         )}
 
+        {!loading && !loadError && visibleMembers.length === 0 && (
+          <p role="status" className="rounded-lg border border-line bg-black/40 p-5 text-center text-cream">
+            {viewingInactive ? 'No hay participantes dados de baja.' : 'No hay participantes activos.'}
+          </p>
+        )}
+
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 family-grid">
-          {view.participants.map((member) => {
+          {visibleMembers.map((member) => {
             const record = recordsById.get(member.id)
             const inactive = record ? !record.active : false
 

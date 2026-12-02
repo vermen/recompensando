@@ -11,6 +11,7 @@ import {
   UserMinus,
   type LucideIcon,
 } from 'lucide-react'
+import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatPoints } from '@/lib/utils'
 import type { Member } from '@/types/family'
@@ -50,15 +51,6 @@ const traitIcons: Record<string, LucideIcon> = {
 
 const actionClass =
   'flex items-center gap-1 rounded-full border border-gold/40 bg-black/40 px-2.5 py-1 text-[11px] font-bold text-gold/80 backdrop-blur-sm transition hover:border-gold hover:bg-gold/15 hover:text-gold'
-
-function getInitials(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('')
-}
 
 export function MemberCard({
   member,
@@ -141,24 +133,14 @@ export function MemberCard({
         </svg>
         <CardContent className="relative flex min-h-[260px] flex-col justify-between p-5 sm:p-6">
           <div className="flex items-center gap-4">
-            {member.avatar ? (
-              <img
-                src={member.avatar}
-                alt={member.name}
-                className="size-28 shrink-0 rounded-full object-cover sm:size-32"
-                style={{ boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)` }}
-              />
-            ) : (
-              <div
-                className="flex size-28 shrink-0 items-center justify-center rounded-full text-3xl font-extrabold text-[#0a1a2b] sm:size-32"
-                style={{
-                  background: theme.border,
-                  boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)`,
-                }}
-              >
-                {getInitials(member.name)}
-              </div>
-            )}
+            <ParticipantAvatar
+              member={member}
+              className="size-28 text-3xl text-[#0a1a2b] sm:size-32"
+              style={{
+                backgroundColor: theme.border,
+                boxShadow: `0 0 0 4px ${theme.border}, 0 10px 24px rgba(0,0,0,0.5)`,
+              }}
+            />
             <div className="min-w-0">
               <h3 className="text-3xl font-extrabold leading-none tracking-tight text-white">
                 {member.name}

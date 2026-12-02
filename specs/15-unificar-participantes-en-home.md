@@ -81,6 +81,7 @@ El campo `active` creado en la SPEC 14 sigue siendo la única fuente de la baja 
 - La revisión del router, el menú y `Home.tsx` confirma la eliminación de la pantalla duplicada, los controles condicionados al rol y el bloqueo de selección de cards inactivas.
 - `npm run lint` y `npm run build` pasaron. Vite solo emitió un aviso no bloqueante por el tamaño del paquete.
 - El usuario confirmó que probó la implementación en su navegador y observó que el interruptor incluye a los activos. Ese comportamiento coincide con el alcance: el interruptor agrega los inactivos, no filtra solo las bajas.
+- Ajuste posterior solicitado por el usuario: la home usa dos vistas excluyentes, «Activos» (por defecto) y «Dados de baja». Si no hay bajas, muestra un estado vacío sin volver a listar los activos.
 - El snapshot `.playwright-mcp/spec15-route-initial.yml` muestra el login, no los flujos autenticados. Queda pendiente confirmar el alta, edición y baja con persistencia, la vista como `member` y la asignación y reporte de puntos.
 
 ## Decisiones

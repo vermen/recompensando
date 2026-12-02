@@ -50,6 +50,13 @@
 - [ ] Las imágenes existentes siguen visibles salvo que un `admin` las sustituya o quite. Una baja lógica no borra la foto.
 - [ ] `npm run lint` y `npm run build` pasan. La prueba de navegador cubre `admin` y `member` con fotos de prueba no personales y evidencia en `.playwright-mcp/`.
 
+## Evidencia de verificación
+
+- Migración `20261202222632_participant_avatars` aplicada en Supabase. Se verificaron `participants.avatar_path`, el bucket privado `participant-avatars`, el límite de 1 MiB, el tipo WebP y las tres políticas de acceso.
+- Supabase Storage rechazó una subida sin sesión usando la clave publicable. También rechazó la descarga de una foto existente por las rutas pública y autenticada al solicitarla sin credenciales.
+- Prueba manual confirmada por el usuario: `admin` subió, guardó y reemplazó fotos; en una sesión distinta, `tester` (`member`) pudo verlas sin controles para cambiarlas. Esto no sustituye la prueba directa de escritura y borrado con permisos de `member`.
+- `npm run lint`, `npm run build` y ocho escenarios simulados de guardado pasaron.
+
 ## Decisiones
 
 - **Sí:** fotos opcionales, administradas desde el mismo formulario del participante.
