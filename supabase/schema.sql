@@ -19,6 +19,7 @@ create table participants (
   relationship text,
   email text unique check (email is null or email = lower(email)),
   invited_by uuid references participants(id) on delete set null,
+  active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -164,6 +165,30 @@ alter table invitations enable row level security;
 
 create policy "leer participantes" on participants
   for select to authenticated using (true);
+
+create policy "solo admin crea participantes" on participants
+  for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.user_roles
+      where auth_user_id = (select auth.uid()) and role = 'admin'
+    )
+  );
+
+create policy "solo admin edita participantes" on participants
+  for update to authenticated
+  using (
+    exists (
+      select 1 from public.user_roles
+      where auth_user_id = (select auth.uid()) and role = 'admin'
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.user_roles
+      where auth_user_id = (select auth.uid()) and role = 'admin'
+    )
+  );
 
 create policy "leer catálogos" on good_actions
   for select to authenticated using (true);
