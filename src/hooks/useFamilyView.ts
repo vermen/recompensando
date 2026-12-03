@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { defaultMemberId, members } from '@/data/family'
+import { useRef, useState } from 'react'
+import { members } from '@/data/family'
 import { invitationCode, seededParticipants } from '@/data/participants'
 import {
   assignPoints,
@@ -19,6 +19,7 @@ import type {
 
 const initialState: FamilyViewState = {
   selectedMemberId: null,
+  reportMemberId: null,
   selectedActionIds: [],
   activePanel: 'none',
 }
@@ -27,6 +28,7 @@ export type FamilyViewExtras = {
   pointsByParticipant: Map<string, PointsSummary>
   actions: GoodAction[]
   role: UserRole | null
+  ownParticipantId: string | null
   onAssigned: () => void | Promise<void>
 }
 
@@ -48,6 +50,7 @@ export function useFamilyView(
     pointsByParticipant = new Map(),
     actions = [],
     role = null,
+    ownParticipantId = null,
     onAssigned = () => {},
   } = extras
 
@@ -59,6 +62,8 @@ export function useFamilyView(
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  // Descarta respuestas de un participante o período que ya no está en el reporte.
+  const historyRequest = useRef(0)
 
   const addedIds = new Set(addedParticipants.map((participant) => participant.id))
   const baseParticipants =
@@ -86,9 +91,16 @@ export function useFamilyView(
     saveParticipants(next)
   }
 
-  const loadHistory = async (participantId: string, filter: MonthFilter) => {
-    const isRemote = initialParticipants.some((member) => member.id === participantId)
-    if (!isRemote) return
+  const loadHistory = async (participantId: string | null, filter: MonthFilter) => {
+    const requestId = ++historyRequest.current
+    setHistory([])
+    setMonthlyTotal(0)
+    setError(null)
+
+    if (!participantId || !initialParticipants.some((member) => member.id === participantId)) {
+      setLoading(false)
+      return
+    }
 
     const month = filter === 'month' ? currentMonth() : undefined
     setLoading(true)
@@ -97,23 +109,28 @@ export function useFamilyView(
         fetchHistory(participantId, month),
         month ? fetchMonthlyTotal(participantId, month) : Promise.resolve(0),
       ])
+      if (requestId !== historyRequest.current) return
       setHistory(entries)
       setMonthlyTotal(total)
     } catch (reason: unknown) {
+      if (requestId !== historyRequest.current) return
       setError(messageFrom(reason, 'No se pudo cargar el historial'))
     } finally {
-      setLoading(false)
+      if (requestId === historyRequest.current) setLoading(false)
     }
   }
 
   const selectMember = (id: string) => {
-    setHistory([])
-    setMonthlyTotal(0)
-    setState({
+    setState((current) => ({
+      ...current,
       selectedMemberId: id,
       selectedActionIds: [],
       activePanel: 'actions',
-    })
+    }))
+  }
+
+  const selectReportMember = (id: string) => {
+    setState((current) => ({ ...current, reportMemberId: id }))
     void loadHistory(id, monthFilter)
   }
 
@@ -127,38 +144,44 @@ export function useFamilyView(
   }
 
   const openReport = () => {
-    const participantId = state.selectedMemberId ?? defaultMemberId
-    setHistory([])
-    setMonthlyTotal(0)
     setState((current) => ({
       ...current,
-      selectedMemberId: participantId,
+      reportMemberId: ownParticipantId,
       activePanel: 'report',
     }))
-    void loadHistory(participantId, monthFilter)
+    void loadHistory(ownParticipantId, monthFilter)
   }
 
   const closePanel = () => {
+    historyRequest.current += 1
+    setHistory([])
+    setMonthlyTotal(0)
+    setLoading(false)
     setState((current) => ({
       ...current,
       activePanel: 'none',
       selectedActionIds: [],
+      reportMemberId: null,
     }))
   }
 
   const clearMember = () => {
+    historyRequest.current += 1
     setHistory([])
     setMonthlyTotal(0)
-    setState({
+    setLoading(false)
+    setState((current) => ({
+      ...current,
       selectedMemberId: null,
       selectedActionIds: [],
-      activePanel: 'none',
-    })
+      reportMemberId: null,
+      activePanel: current.activePanel === 'report' ? 'none' : current.activePanel,
+    }))
   }
 
   const changeMonthFilter = (next: MonthFilter) => {
     setMonthFilter(next)
-    if (state.selectedMemberId) void loadHistory(state.selectedMemberId, next)
+    if (state.reportMemberId) void loadHistory(state.reportMemberId, next)
   }
 
   const assignActions = async () => {
@@ -181,7 +204,7 @@ export function useFamilyView(
         selected.map((action) => action.id),
       )
       await onAssigned()
-      await loadHistory(target.id, monthFilter)
+      if (state.reportMemberId === target.id) await loadHistory(target.id, monthFilter)
       setState((current) => ({ ...current, activePanel: 'none', selectedActionIds: [] }))
     } catch (reason: unknown) {
       setError(messageFrom(reason, 'No se pudieron asignar los puntos'))
@@ -226,6 +249,7 @@ export function useFamilyView(
     error,
     isSaving,
     selectMember,
+    selectReportMember,
     clearMember,
     toggleAction,
     openReport,

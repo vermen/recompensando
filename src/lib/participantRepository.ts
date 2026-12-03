@@ -67,6 +67,19 @@ function toRecord(row: ParticipantRow): ParticipantRecord {
   }
 }
 
+export async function fetchOwnParticipantId(authUserId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('participants')
+    .select('id')
+    .eq('auth_user_id', authUserId)
+    .eq('active', true)
+    .maybeSingle()
+
+  if (error) throw error
+
+  return (data as { id: string } | null)?.id ?? null
+}
+
 export async function fetchParticipants(): Promise<Member[]> {
   const { data, error } = await supabase
     .from('participants')

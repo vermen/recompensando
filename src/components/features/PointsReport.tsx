@@ -15,6 +15,8 @@ import { Progress } from '@/components/ui/progress'
 
 type PointsReportProps = {
   member: Member | null
+  hasOwnLink: boolean
+  participants: Member[]
   open: boolean
   history: PointsEntry[]
   monthlyTotal: number
@@ -23,11 +25,14 @@ type PointsReportProps = {
   loading: boolean
   error: string | null
   onChangeMonthFilter: (next: MonthFilter) => void
+  onSelectMember: (id: string) => void
   onClose: () => void
 }
 
 export function PointsReport({
   member,
+  hasOwnLink,
+  participants,
   open,
   history,
   monthlyTotal,
@@ -36,10 +41,12 @@ export function PointsReport({
   loading,
   error,
   onChangeMonthFilter,
+  onSelectMember,
   onClose,
 }: PointsReportProps) {
   const points = member?.points ?? 0
   const progress = reward ? Math.min(Math.round((points / reward.cost) * 100), 100) : 0
+  const remaining = reward ? Math.max(reward.cost - points, 0) : 0
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -54,6 +61,32 @@ export function PointsReport({
           </div>
           <Trophy className="ml-auto hidden size-16 text-gold drop-shadow-[0_0_18px_rgba(212,175,55,0.5)] sm:block" />
         </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-black/25 px-4 py-3">
+          <label htmlFor="report-participant" className="text-sm font-semibold text-white/70">
+            Ver puntos de
+          </label>
+          <select
+            id="report-participant"
+            value={member?.id ?? ''}
+            onChange={(event) => onSelectMember(event.target.value)}
+            disabled={participants.length === 0}
+            className="min-w-48 flex-1 rounded-full border border-gold/60 bg-[#12243a] px-4 py-2 text-base font-semibold text-white outline-none focus:border-gold disabled:opacity-50 sm:flex-none"
+          >
+            {!member && <option value="">Selecciona un participante</option>}
+            {participants.map((participant) => (
+              <option key={participant.id} value={participant.id}>
+                {participant.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {!hasOwnLink && (
+          <p role="status" className="mt-3 rounded-2xl border border-gold/50 bg-black/40 px-4 py-3 text-sm font-semibold text-gold">
+            Tu cuenta no está vinculada a un participante activo
+          </p>
+        )}
 
         {member && (
           <div className="mt-3 flex flex-wrap items-center gap-4 border-b border-white/15 pb-4">
@@ -106,6 +139,11 @@ export function PointsReport({
                   {formatPoints(points)} / {formatPoints(reward.cost)} pts
                 </span>
               </div>
+              <p className="mt-2 text-sm font-semibold text-gold">
+                {remaining > 0
+                  ? `Faltan ${formatPoints(remaining)} pts para la recompensa`
+                  : '¡Recompensa alcanzada!'}
+              </p>
             </>
           ) : (
             <p className="mt-3 text-sm text-white/60">No hay recompensas activas.</p>

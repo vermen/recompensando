@@ -1,6 +1,6 @@
 # SPEC 17 — Listado de usuarios
 
-> **Estado:** Approved  
+> **Estado:** Implemented  
 > **Dependencias:** SPEC 07, SPEC 08, SPEC 09, SPEC 12  
 > **Fecha:** 2026-12-02  
 > **Objetivo:** Permitir que un administrador consulte en «Usuarios» las cuentas `admin` y `member` y su vínculo con los participantes.
@@ -30,11 +30,11 @@
 ## Criterios de aceptación
 
 - [x] Un `admin` ve cuentas de ambos roles con su correo de acceso y vínculo, ordenadas por correo. No aparecen cuentas sin rol.
-- [ ] Los estados «Sin vincular» y «Dado de baja» se distinguen y no se confunden con el rol de acceso.
-- [ ] Un `member` no ve el enlace, no puede abrir `/usuarios` por URL directa y no puede obtener el listado llamando a la RPC. Una sesión anónima tampoco obtiene datos.
+- [x] Los estados «Sin vincular» y «Dado de baja» se distinguen y no se confunden con el rol de acceso.
+- [x] Un `member` no ve el enlace, no puede abrir `/usuarios` por URL directa y no puede obtener el listado llamando a la RPC. Una sesión anónima tampoco obtiene datos.
 - [x] Solo se devuelven los campos previstos. No se exponen metadatos de autenticación ni claves privilegiadas.
 - [x] El listado no permite altas, invitaciones, edición, vinculación ni cambios de rol.
-- [ ] `npm run lint` y `npm run build` pasan. Se verifica con sesiones `admin`, `member` y sin sesión.
+- [x] `npm run lint` y `npm run build` pasan. Se verifica con sesiones `admin`, `member` y sin sesión.
 
 ## Evidencia de verificación
 
@@ -42,7 +42,8 @@
 - La prueba local de la migración confirmó el orden por correo, la exclusión de cuentas sin rol, los vínculos nulos y los perfiles inactivos. Las pruebas del repositorio cubrieron respuesta vacía, cancelación y acceso denegado.
 - Migración `20261202235048_list_app_users` aplicada en Supabase. Una prueba SQL de solo lectura verificó que `admin` obtiene el listado y que se deniega a `member` y `anon`. La API devolvió HTTP 401 al invocarla sin sesión.
 - El usuario confirmó que, en el navegador con su sesión `admin`, vio su cuenta y la de tester en «Usuarios».
-- Falta verificar en el navegador el acceso por URL directa como `member` y sin sesión.
+- El usuario confirmó que `/usuarios` redirige a Inicio como `member` y al login sin sesión. La revisión de `nav-items.ts` y `Sidebar.tsx` confirma que el enlace está reservado a `admin`.
+- `UsersPage.tsx` muestra el estado del perfil vinculado en la columna «Participante», separado del rol de acceso.
 
 ## Decisiones
 

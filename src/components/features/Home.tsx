@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Award, ChevronDown, Loader2, UserPlus } from 'lucide-react'
-import { defaultMemberId } from '@/data/family'
 import { useFamilyView } from '@/hooks/useFamilyView'
+import { useAuthSession } from '@/hooks/useAuthSession'
 import {
   deactivateParticipant,
   fetchAllParticipants,
+  fetchOwnParticipantId,
   fetchParticipants,
   type ParticipantInput,
   type ParticipantRecord,
@@ -46,6 +47,8 @@ function toMember(participant: ParticipantRecord, points: number): Member {
 }
 
 export function Home() {
+  const { user } = useAuthSession()
+  const [ownParticipantId, setOwnParticipantId] = useState<string | null>(null)
   const [remoteParticipants, setRemoteParticipants] = useState<Member[]>([])
   const [catalog, setCatalog] = useState<PointsCatalog | null>(null)
   const [pointsByParticipant, setPointsByParticipant] = useState<Map<string, PointsSummary>>(
@@ -66,14 +69,18 @@ export function Home() {
     pointsByParticipant,
     actions: catalog?.actions ?? [],
     role,
+    ownParticipantId,
     onAssigned: reloadPoints,
   })
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
+  const ownMember = view.participants.find((member) => member.id === ownParticipantId) ?? null
   const reportMember =
-    selectedMember ?? view.participants.find((member) => member.id === defaultMemberId) ?? null
+    view.participants.find((member) => member.id === view.reportMemberId) ?? null
   const viewingInactive = role === 'admin' && participantStatus === 'inactive'
   const activeMembers = remoteParticipants.length > 0 ? view.participants : []
+  const remoteIds = new Set(remoteParticipants.map((participant) => participant.id))
+  const selectableMembers = activeMembers.filter((member) => remoteIds.has(member.id))
   const visibleMembers = viewingInactive
     ? allParticipants
         .filter((participant) => !participant.active)
@@ -86,23 +93,25 @@ export function Home() {
     setLoading(true)
     setLoadError(null)
     try {
-      const [participants, nextCatalog, nextRole, all] = await Promise.all([
+      const [participants, nextCatalog, nextRole, all, , nextOwnId] = await Promise.all([
         fetchParticipants(),
         fetchCatalog(),
         fetchCurrentUserRole(),
         fetchAllParticipants(),
         reloadPoints(),
+        user ? fetchOwnParticipantId(user.id) : Promise.resolve(null),
       ])
       setRemoteParticipants(participants)
       setAllParticipants(all)
       setCatalog(nextCatalog)
       setRole(nextRole)
+      setOwnParticipantId(nextOwnId)
     } catch (error: unknown) {
       setLoadError(error instanceof Error ? error.message : 'No se pudieron cargar los datos')
     } finally {
       setLoading(false)
     }
-  }, [reloadPoints])
+  }, [reloadPoints, user])
 
   useEffect(() => {
     // La carga inicial ocurre al montar; loadAll estabiliza sus dependencias y no crea un ciclo.
@@ -187,13 +196,14 @@ export function Home() {
           <Button
             variant="outline"
             onClick={view.openReport}
+            disabled={loading}
             className="flex h-auto items-center gap-3 rounded-full border-gold/80 bg-black/40 px-5 py-3 shadow-[0_0_25px_rgba(212,175,55,0.25)] hover:bg-black/60"
           >
             <Award className="size-8 text-gold sm:size-10" />
             <span className="text-left">
               <span className="block text-xs font-medium text-white/80">Mis Puntos</span>
               <span className="block text-2xl font-extrabold text-gold sm:text-3xl">
-                {reportMember?.points ?? 0} pts
+                {ownMember?.points ?? 0} pts
               </span>
             </span>
             <ChevronDown className="size-5 text-gold" />
@@ -286,7 +296,9 @@ export function Home() {
       />
 
       <PointsReport
-        member={selectedMember}
+        member={reportMember}
+        hasOwnLink={ownParticipantId !== null}
+        participants={selectableMembers}
         open={view.activePanel === 'report'}
         history={view.history}
         monthlyTotal={view.monthlyTotal}
@@ -295,6 +307,7 @@ export function Home() {
         loading={view.loading}
         error={view.error}
         onChangeMonthFilter={view.changeMonthFilter}
+        onSelectMember={view.selectReportMember}
         onClose={view.closePanel}
       />
 
