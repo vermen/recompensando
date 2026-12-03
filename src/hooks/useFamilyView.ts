@@ -6,6 +6,7 @@ import {
   fetchHistory,
   fetchMonthlyTotal,
 } from '@/lib/pointsRepository'
+import { requestPoints } from '@/lib/pointRequestRepository'
 import { loadParticipants, saveParticipants } from '@/lib/participantStorage'
 import type { UserRole } from '@/lib/userRoleRepository'
 import type {
@@ -29,7 +30,7 @@ export type FamilyViewExtras = {
   actions: GoodAction[]
   role: UserRole | null
   ownParticipantId: string | null
-  onAssigned: () => void | Promise<void>
+  onDataChanged: () => void | Promise<void>
 }
 
 export type MonthFilter = 'month' | 'all'
@@ -51,7 +52,7 @@ export function useFamilyView(
     actions = [],
     role = null,
     ownParticipantId = null,
-    onAssigned = () => {},
+    onDataChanged = () => {},
   } = extras
 
   const [state, setState] = useState<FamilyViewState>(initialState)
@@ -61,6 +62,7 @@ export function useFamilyView(
   const [monthFilter, setMonthFilter] = useState<MonthFilter>('month')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   // Descarta respuestas de un participante o período que ya no está en el reporte.
   const historyRequest = useRef(0)
@@ -80,11 +82,20 @@ export function useFamilyView(
     (member) => member.id === state.selectedMemberId,
   )
   const canAssign = role === 'admin' && selectedIsRemote
+  const canRequest =
+    role === 'member' &&
+    selectedIsRemote &&
+    ownParticipantId !== null &&
+    state.selectedMemberId === ownParticipantId
   const assignmentBlockReason = !selectedIsRemote
     ? 'Este participante no está registrado en la base de datos'
-    : role !== 'admin'
-      ? 'Solo un administrador puede asignar puntos'
-      : null
+    : role === 'admin'
+      ? null
+      : role === 'member'
+        ? canRequest
+          ? null
+          : 'Solo puedes solicitar puntos para tu propio perfil'
+        : 'Solo un administrador puede asignar puntos'
 
   const persistAdded = (next: Member[]) => {
     setAddedParticipants(next)
@@ -184,30 +195,42 @@ export function useFamilyView(
     if (state.reportMemberId) void loadHistory(state.reportMemberId, next)
   }
 
-  const assignActions = async () => {
+  const submitActions = async () => {
     const selected = actions.filter((action) => state.selectedActionIds.includes(action.id))
     const target = participants.find((member) => member.id === state.selectedMemberId)
 
     if (selected.length === 0 || !target) return
 
-    if (!canAssign) {
+    if (!canAssign && !canRequest) {
       setError(assignmentBlockReason)
       return
     }
 
+    const isRequest = canRequest
     setIsSaving(true)
     setError(null)
+    setNotice(null)
 
     try {
-      await assignPoints(
-        target.id,
-        selected.map((action) => action.id),
-      )
-      await onAssigned()
+      if (isRequest) {
+        await requestPoints(selected.map((action) => action.id))
+      } else {
+        await assignPoints(
+          target.id,
+          selected.map((action) => action.id),
+        )
+      }
+      await onDataChanged()
       if (state.reportMemberId === target.id) await loadHistory(target.id, monthFilter)
       setState((current) => ({ ...current, activePanel: 'none', selectedActionIds: [] }))
+      if (isRequest) setNotice('Solicitud enviada. Un administrador la revisará.')
     } catch (reason: unknown) {
-      setError(messageFrom(reason, 'No se pudieron asignar los puntos'))
+      setError(
+        messageFrom(
+          reason,
+          isRequest ? 'No se pudo enviar la solicitud' : 'No se pudieron asignar los puntos',
+        ),
+      )
     } finally {
       setIsSaving(false)
     }
@@ -244,9 +267,11 @@ export function useFamilyView(
     monthFilter,
     changeMonthFilter,
     canAssign,
+    canRequest,
     assignmentBlockReason,
     loading,
     error,
+    notice,
     isSaving,
     selectMember,
     selectReportMember,
@@ -254,7 +279,8 @@ export function useFamilyView(
     toggleAction,
     openReport,
     closePanel,
-    assignActions,
+    clearNotice: () => setNotice(null),
+    submitActions,
     addParticipant,
   }
 }

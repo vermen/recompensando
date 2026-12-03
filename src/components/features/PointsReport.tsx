@@ -1,6 +1,16 @@
-import { Award, CalendarDays, ChevronDown, Layers, Loader2, Star, Trophy } from 'lucide-react'
+import {
+  Award,
+  CalendarDays,
+  ChevronDown,
+  ClipboardCheck,
+  Layers,
+  Loader2,
+  Star,
+  Trophy,
+} from 'lucide-react'
 import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import type { MonthFilter } from '@/hooks/useFamilyView'
+import type { PointRequest, PointRequestStatus } from '@/lib/pointRequestRepository'
 import { cn, formatPoints } from '@/lib/utils'
 import type { Member, PointsEntry, Reward } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
@@ -13,10 +23,24 @@ import {
 } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
 
+const requestStatusStyles: Record<PointRequestStatus, { label: string; className: string }> = {
+  pending: { label: 'Pendiente', className: 'border-gold/60 bg-gold/10 text-gold' },
+  approved: {
+    label: 'Aprobada',
+    className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
+  },
+  rejected: { label: 'Rechazada', className: 'border-red-400/60 bg-red-950/40 text-red-200' },
+}
+
+function formatRequestDate(value: string): string {
+  return new Date(value).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+}
+
 type PointsReportProps = {
   member: Member | null
   hasOwnLink: boolean
   participants: Member[]
+  requests: PointRequest[] | null
   open: boolean
   history: PointsEntry[]
   monthlyTotal: number
@@ -33,6 +57,7 @@ export function PointsReport({
   member,
   hasOwnLink,
   participants,
+  requests,
   open,
   history,
   monthlyTotal,
@@ -71,7 +96,7 @@ export function PointsReport({
             value={member?.id ?? ''}
             onChange={(event) => onSelectMember(event.target.value)}
             disabled={participants.length === 0}
-            className="min-w-48 flex-1 rounded-full border border-gold/60 bg-[#12243a] px-4 py-2 text-base font-semibold text-white outline-none focus:border-gold disabled:opacity-50 sm:flex-none"
+            className="min-w-56 flex-1 rounded-full border border-gold/60 bg-[#12243a] px-5 py-2 pr-10 text-base font-semibold text-white outline-none focus:border-gold disabled:opacity-50 sm:w-80 sm:flex-none"
           >
             {!member && <option value="">Selecciona un participante</option>}
             {participants.map((participant) => (
@@ -200,6 +225,48 @@ export function PointsReport({
             )}
           </div>
         </section>
+
+        {requests !== null && (
+          <section className="mt-4">
+            <h3 className="flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
+              <ClipboardCheck className="size-6 text-gold" />
+              Mis solicitudes
+            </h3>
+            <div className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/15 bg-black/25">
+              {requests.length === 0 ? (
+                <p className="p-4 text-center text-sm text-white/60">
+                  Aún no has enviado solicitudes de puntos.
+                </p>
+              ) : (
+                requests.map((request) => {
+                  const status = requestStatusStyles[request.status]
+                  return (
+                    <div key={request.id} className="flex flex-wrap items-center gap-3 p-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm text-white sm:text-base">
+                          {request.items.map((item) => item.label).join(' · ')}
+                        </p>
+                        <p className="mt-1 text-xs text-white/60">
+                          {formatRequestDate(request.createdAt)} ·{' '}
+                          {formatPoints(request.totalPoints)} pts
+                          {request.reviewNote ? ` · ${request.reviewNote}` : ''}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          'rounded-full border px-3 py-1 text-xs font-bold',
+                          status.className,
+                        )}
+                      >
+                        {status.label}
+                      </span>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </section>
+        )}
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">

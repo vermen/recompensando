@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Award, ChevronDown, Loader2, UserPlus } from 'lucide-react'
+import { Award, ChevronDown, Loader2, Star, UserPlus } from 'lucide-react'
 import { useFamilyView } from '@/hooks/useFamilyView'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/lib/participantRepository'
 import { fetchCatalog, fetchPointsByParticipant } from '@/lib/pointsRepository'
 import type { PointsCatalog } from '@/lib/pointsRepository'
+import { fetchPointRequests, type PointRequest } from '@/lib/pointRequestRepository'
 import { saveParticipantWithAvatar } from '@/lib/saveParticipantWithAvatar'
 import { fetchCurrentUserRole } from '@/lib/userRoleRepository'
 import type { UserRole } from '@/lib/userRoleRepository'
@@ -49,6 +50,7 @@ function toMember(participant: ParticipantRecord, points: number): Member {
 export function Home() {
   const { user } = useAuthSession()
   const [ownParticipantId, setOwnParticipantId] = useState<string | null>(null)
+  const [myRequests, setMyRequests] = useState<PointRequest[]>([])
   const [remoteParticipants, setRemoteParticipants] = useState<Member[]>([])
   const [catalog, setCatalog] = useState<PointsCatalog | null>(null)
   const [pointsByParticipant, setPointsByParticipant] = useState<Map<string, PointsSummary>>(
@@ -65,16 +67,32 @@ export function Home() {
   const [editingParticipant, setEditingParticipant] = useState<ParticipantRecord | null>(null)
   const [participantStatus, setParticipantStatus] = useState<ParticipantStatus>('active')
   const [allParticipants, setAllParticipants] = useState<ParticipantRecord[]>([])
+  const reloadMemberRequests = useCallback(async () => {
+    if (role !== 'member' || !ownParticipantId) {
+      setMyRequests([])
+      return
+    }
+    try {
+      setMyRequests(await fetchPointRequests(ownParticipantId))
+    } catch {
+      // La sección de solicitudes es secundaria; no bloquea la carga principal.
+      setMyRequests([])
+    }
+  }, [role, ownParticipantId])
+  const handleDataChanged = useCallback(async () => {
+    await Promise.allSettled([reloadPoints(), reloadMemberRequests()])
+  }, [reloadPoints, reloadMemberRequests])
   const view = useFamilyView(remoteParticipants, {
     pointsByParticipant,
     actions: catalog?.actions ?? [],
     role,
     ownParticipantId,
-    onAssigned: reloadPoints,
+    onDataChanged: handleDataChanged,
   })
   const selectedMember =
     view.participants.find((member) => member.id === view.selectedMemberId) ?? null
   const ownMember = view.participants.find((member) => member.id === ownParticipantId) ?? null
+  const canRequestOwn = role === 'member' && ownParticipantId !== null
   const reportMember =
     view.participants.find((member) => member.id === view.reportMemberId) ?? null
   const viewingInactive = role === 'admin' && participantStatus === 'inactive'
@@ -106,6 +124,15 @@ export function Home() {
       setCatalog(nextCatalog)
       setRole(nextRole)
       setOwnParticipantId(nextOwnId)
+      if (nextRole === 'member' && nextOwnId) {
+        try {
+          setMyRequests(await fetchPointRequests(nextOwnId))
+        } catch {
+          setMyRequests([])
+        }
+      } else {
+        setMyRequests([])
+      }
     } catch (error: unknown) {
       setLoadError(error instanceof Error ? error.message : 'No se pudieron cargar los datos')
     } finally {
@@ -122,6 +149,11 @@ export function Home() {
   const openCreate = () => {
     setEditingParticipant(null)
     setFormDialogOpen(true)
+  }
+
+  const handleOpenReport = () => {
+    view.openReport()
+    void reloadMemberRequests()
   }
 
   const handleSaveParticipant = async (
@@ -178,6 +210,29 @@ export function Home() {
         </div>
       )}
 
+      {view.notice && (
+        <div role="status" className="relative z-20 mx-auto mt-4 flex w-fit flex-wrap items-center gap-3 rounded-full border border-emerald-400/60 bg-emerald-950/70 px-5 py-2 text-sm font-semibold text-emerald-200">
+          <span>{view.notice}</span>
+          <Button
+            variant="ghost"
+            onClick={view.clearNotice}
+            className="h-auto p-0 text-xs font-bold text-white underline"
+          >
+            Cerrar
+          </Button>
+        </div>
+      )}
+
+      {role === 'member' && !ownParticipantId && !loading && (
+        <div
+          role="status"
+          className="relative z-20 mx-auto mt-4 flex w-fit max-w-[92vw] flex-wrap items-center gap-3 rounded-2xl border border-gold/60 bg-black/60 px-5 py-3 text-sm font-semibold text-gold"
+        >
+          Tu cuenta no está vinculada a un participante activo. Pide a un administrador que la
+          vincule para poder solicitar puntos.
+        </div>
+      )}
+
       <header className="relative z-10 mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-10">
         <div className="flex items-center gap-4 sm:gap-6">
           <FamilyHouseIcon className="size-16 shrink-0 text-gold drop-shadow-[0_0_12px_rgba(212,175,55,0.4)] sm:size-24" />
@@ -195,7 +250,7 @@ export function Home() {
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="outline"
-            onClick={view.openReport}
+            onClick={handleOpenReport}
             disabled={loading}
             className="flex h-auto items-center gap-3 rounded-full border-gold/80 bg-black/40 px-5 py-3 shadow-[0_0_25px_rgba(212,175,55,0.25)] hover:bg-black/60"
           >
@@ -208,6 +263,17 @@ export function Home() {
             </span>
             <ChevronDown className="size-5 text-gold" />
           </Button>
+
+          {canRequestOwn && (
+            <Button
+              variant="outline"
+              onClick={() => ownParticipantId && view.selectMember(ownParticipantId)}
+              className="flex h-auto items-center gap-2 rounded-full border-gold/80 bg-black/40 px-5 py-3 text-sm font-bold text-gold hover:bg-black/60"
+            >
+              <Star className="size-5 fill-gold" />
+              Solicitar puntos
+            </Button>
+          )}
 
           {role === 'admin' && (
             <Button
@@ -254,6 +320,8 @@ export function Home() {
           {visibleMembers.map((member) => {
             const record = recordsById.get(member.id)
             const inactive = record ? !record.active : false
+            const canChoose =
+              role === 'admin' || (role === 'member' && member.id === ownParticipantId)
 
             return (
               <div key={member.id} className="relative">
@@ -265,7 +333,14 @@ export function Home() {
                 <MemberCard
                   member={member}
                   active={view.selectedMemberId === member.id}
-                  onClick={inactive ? undefined : () => view.selectMember(member.id)}
+                  badge={
+                    role === 'member' && member.id === ownParticipantId
+                      ? 'Solicita tus puntos'
+                      : undefined
+                  }
+                  onClick={
+                    inactive || !canChoose ? undefined : () => view.selectMember(member.id)
+                  }
                   onEdit={
                     role === 'admin' && record ? () => openEdit(record) : undefined
                   }
@@ -287,11 +362,12 @@ export function Home() {
         open={view.activePanel === 'actions'}
         selectedActionIds={view.selectedActionIds}
         canAssign={view.canAssign}
+        canRequest={view.canRequest}
         isSaving={view.isSaving}
         assignmentBlockReason={view.assignmentBlockReason}
         error={view.error}
         onToggleAction={view.toggleAction}
-        onAssign={view.assignActions}
+        onSubmit={view.submitActions}
         onClose={view.closePanel}
       />
 
@@ -299,6 +375,7 @@ export function Home() {
         member={reportMember}
         hasOwnLink={ownParticipantId !== null}
         participants={selectableMembers}
+        requests={role === 'member' ? myRequests : null}
         open={view.activePanel === 'report'}
         history={view.history}
         monthlyTotal={view.monthlyTotal}

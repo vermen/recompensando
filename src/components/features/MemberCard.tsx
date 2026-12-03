@@ -13,12 +13,13 @@ import {
 } from 'lucide-react'
 import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import { Card, CardContent } from '@/components/ui/card'
-import { formatPoints } from '@/lib/utils'
+import { cn, formatPoints } from '@/lib/utils'
 import type { Member } from '@/types/family'
 
 type MemberCardProps = {
   member: Member
   active: boolean
+  badge?: string
   onClick?: () => void
   onEdit?: () => void
   onDeactivate?: () => void
@@ -55,12 +56,14 @@ const actionClass =
 export function MemberCard({
   member,
   active,
+  badge,
   onClick,
   onEdit,
   onDeactivate,
 }: MemberCardProps) {
   const theme = themes[member.id] ?? themes.vermen
   const TraitIcon = traitIcons[member.id] ?? Sparkles
+  const hasActions = Boolean(onEdit || onDeactivate)
 
   return (
     <div className="group relative w-full rounded-[22px]">
@@ -154,9 +157,24 @@ export function MemberCard({
               </div>
             </div>
           </div>
-          <div className="relative z-10 mt-auto flex items-center gap-3 pb-8 pr-24 pt-6 sm:pr-32">
+          <div
+            className={cn(
+              'relative z-10 mt-auto flex flex-wrap items-center gap-3 pt-6',
+              hasActions ? 'pb-8 pr-24 sm:pr-32' : 'pb-1',
+            )}
+          >
             <TraitIcon className="size-6 shrink-0 text-white/80" />
             <span className="text-base text-white/90 sm:text-lg">{member.trait}</span>
+            {badge && (
+              <span
+                onClick={onClick}
+                aria-hidden="true"
+                className="ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gold bg-gradient-to-r from-[#f5c542] to-[#d4af37] px-4 py-2 text-xs font-extrabold text-ink shadow-[0_0_22px_rgba(212,175,55,0.55)] sm:text-sm"
+              >
+                <Star className="size-4 fill-ink" />
+                {badge}
+              </span>
+            )}
           </div>
         </CardContent>
       </Card>
