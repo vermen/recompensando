@@ -346,8 +346,9 @@ create policy "registrar asignaciones" on point_assignments
 create policy "registrar items" on point_assignment_items
   for insert to authenticated with check (true);
 
--- Solicitudes de puntos (SPEC 19)
+-- Solicitudes de puntos (SPEC 19, aprobación parcial en SPEC 20)
 create type point_request_status as enum ('pending', 'approved', 'rejected');
+create type point_request_item_status as enum ('pending', 'approved', 'rejected');
 
 create table point_requests (
   id uuid primary key default gen_random_uuid(),
@@ -366,6 +367,7 @@ create table point_request_items (
   request_id uuid not null references point_requests(id) on delete cascade,
   action_id text not null references good_actions(id) on delete restrict,
   points integer not null check (points > 0),
+  status point_request_item_status not null default 'pending',
   created_at timestamptz not null default now(),
   constraint una_accion_por_solicitud unique (request_id, action_id)
 );
@@ -396,15 +398,18 @@ select requests.id,
        coalesce(
          jsonb_agg(
            jsonb_build_object(
+             'itemId', items.id,
              'actionId', actions.id,
              'label', actions.label,
              'icon', actions.icon,
-             'points', items.points
+             'points', items.points,
+             'status', items.status
            )
            order by actions.label
          ) filter (where items.id is not null),
          '[]'::jsonb
-       ) as items
+       ) as items,
+       coalesce(sum(items.points) filter (where items.status = 'approved'), 0)::integer as approved_points
 from point_requests as requests
 join participants as target on target.id = requests.participant_id
 left join participants as requester on requester.id = requests.requested_by

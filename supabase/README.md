@@ -31,7 +31,7 @@ erDiagram
 
 Una asignación equivale a un clic en «Asignar puntos»: puede contener varias acciones distintas, pero cada acción aparece una sola vez por asignación (`unique (assignment_id, action_id)`).
 
-Una solicitud es una propuesta de un `member` para su propio perfil. Tiene estados `pending`, `approved` y `rejected`; solo al aprobarla se crea la asignación real. Los puntos de las solicitudes pendientes o rechazadas no suman.
+Una solicitud es una propuesta de un `member` para su propio perfil. Tiene estados `pending`, `approved` y `rejected`; solo al aprobarla se crea la asignación real. Cada acción solicitada guarda además su propio estado (`pending`, `approved` o `rejected`), de modo que una solicitud puede aprobar solo un subconjunto. Los puntos de las acciones pendientes o rechazadas no suman.
 
 ## 2. Convenciones
 
@@ -114,6 +114,7 @@ create table point_assignment_items (
 
 ```sql
 create type point_request_status as enum ('pending', 'approved', 'rejected');
+create type point_request_item_status as enum ('pending', 'approved', 'rejected');
 
 create table point_requests (
   id uuid primary key default gen_random_uuid(),
@@ -132,12 +133,13 @@ create table point_request_items (
   request_id uuid not null references point_requests(id) on delete cascade,
   action_id text not null references good_actions(id) on delete restrict,
   points integer not null check (points > 0),
+  status point_request_item_status not null default 'pending',
   created_at timestamptz not null default now(),
   constraint una_accion_por_solicitud unique (request_id, action_id)
 );
 ```
 
-`participant_id` es el perfil que recibiría los puntos; `requested_by` es quien los solicita. En el flujo actual coinciden: un `member` solo puede solicitar para su propio perfil vinculado. `points` guarda la foto del valor de la acción al momento de solicitar. La vista `point_request_details` devuelve la solicitud con sus items en `jsonb` para que la interfaz la consuma en una sola consulta.
+`participant_id` es el perfil que recibiría los puntos; `requested_by` es quien los solicita. En el flujo actual coinciden: un `member` solo puede solicitar para su propio perfil vinculado. `points` guarda la foto del valor de la acción al momento de solicitar. La vista `point_request_details` devuelve la solicitud con sus items en `jsonb` (incluidos `itemId` y `status`) y el total aprobado en `approved_points`, para que la interfaz la consuma en una sola consulta.
 
 ### 3.5 Recompensas
 
@@ -380,11 +382,11 @@ Solicitudes:
 
 ```sql
 request_points(p_action_ids text[], p_note text default null) returns uuid
-review_point_request(p_request_id uuid, p_approve boolean, p_review_note text default null) returns uuid
+review_point_request(p_request_id uuid, p_approved_item_ids uuid[], p_review_note text default null) returns uuid
 ```
 
 - `request_points` resuelve el participante propio desde `participants.auth_user_id = auth.uid()` y exige que esté activo. Valida acciones activas, evita repetidas e inserta solicitud + items.
-- `review_point_request` exige rol `admin`, bloquea la solicitud con `for update` y solo acepta solicitudes `pending`. Al aprobar inserta `point_assignments` + `point_assignment_items` con el valor histórico de cada item y devuelve el `id` de la asignación; al rechazar devuelve `NULL`.
+- `review_point_request` exige rol `admin`, bloquea la solicitud con `for update` y solo acepta solicitudes `pending`. Recibe los IDs de las acciones aprobadas (array vacío = rechazo total), valida que pertenezcan a la solicitud, marca cada item como `approved` o `rejected` e inserta `point_assignments` + `point_assignment_items` solo con las aprobadas, usando el valor histórico. Devuelve el `id` de la asignación o `NULL` si no se aprobó ninguna.
 - Ambas RPC revocan `execute` a `public` y `anon`; el cliente las invoca desde `src/lib/pointRequestRepository.ts`.
 
 ## 4. Tercera forma normal
@@ -423,6 +425,7 @@ review_point_request(p_request_id uuid, p_approve boolean, p_review_note text de
 - `migrations/20261130195050_create_user_roles.sql` añade `app_role`, `user_roles` y la política de lectura del propio rol (SPEC 08).
 - `migrations/20261130231034_create_points_schema.sql` añade `invitation_status`, las cinco tablas restantes, índices, tres vistas, catálogo semilla, grants y RLS con escritura solo para `admin` (SPEC 10).
 - `migrations/20261201043721_create_assign_points_rpc.sql` añade la función `assign_points` con sus validaciones, `revoke` a `public`/`anon` y `grant execute` a `authenticated` (SPEC 11).
+- `migrations/20261204204651_partial_point_request_approval.sql` añade `point_request_item_status`, el estado por acción, `approved_points` en `point_request_details` y la nueva firma de `review_point_request` para aprobar subconjuntos (SPEC 20).
 - El remoto también registró dos migraciones temporales (`create_policias_test_table` y `drop_policias_test_table`), ya revertidas; no se versionan porque no dejan estado en la BD.
 - `config.toml` fija `project_id` y la versión mayor de Postgres (17, verificada con `show server_version`).
 
