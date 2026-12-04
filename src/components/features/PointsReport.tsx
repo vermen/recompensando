@@ -10,7 +10,11 @@ import {
 } from 'lucide-react'
 import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import type { MonthFilter } from '@/hooks/useFamilyView'
-import type { PointRequest, PointRequestStatus } from '@/lib/pointRequestRepository'
+import type { PointRequest } from '@/lib/pointRequestRepository'
+import {
+  requestItemStatusStyles,
+  requestStatusStyles,
+} from '@/components/features/requests/requestStatusStyles'
 import { cn, formatPoints } from '@/lib/utils'
 import type { Member, PointsEntry, Reward } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
@@ -22,15 +26,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
-
-const requestStatusStyles: Record<PointRequestStatus, { label: string; className: string }> = {
-  pending: { label: 'Pendiente', className: 'border-gold/60 bg-gold/10 text-gold' },
-  approved: {
-    label: 'Aprobada',
-    className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
-  },
-  rejected: { label: 'Rechazada', className: 'border-red-400/60 bg-red-950/40 text-red-200' },
-}
 
 function formatRequestDate(value: string): string {
   return new Date(value).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
@@ -240,26 +235,65 @@ export function PointsReport({
               ) : (
                 requests.map((request) => {
                   const status = requestStatusStyles[request.status]
+                  const isPending = request.status === 'pending'
+                  const approvedCount = request.items.filter(
+                    (item) => item.status === 'approved',
+                  ).length
+
                   return (
-                    <div key={request.id} className="flex flex-wrap items-center gap-3 p-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm text-white sm:text-base">
-                          {request.items.map((item) => item.label).join(' · ')}
-                        </p>
-                        <p className="mt-1 text-xs text-white/60">
-                          {formatRequestDate(request.createdAt)} ·{' '}
-                          {formatPoints(request.totalPoints)} pts
-                          {request.reviewNote ? ` · ${request.reviewNote}` : ''}
-                        </p>
+                    <div key={request.id} className="p-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm text-white sm:text-base">
+                            {isPending
+                              ? `${request.items.length} acciones solicitadas`
+                              : `${approvedCount} de ${request.items.length} acciones aprobadas`}
+                          </p>
+                          <p className="mt-1 text-xs text-white/60">
+                            {formatRequestDate(request.createdAt)} ·{' '}
+                            {isPending
+                              ? `${formatPoints(request.totalPoints)} pts solicitados`
+                              : `+${formatPoints(request.approvedPoints)} pts aprobados`}
+                            {request.reviewNote ? ` · ${request.reviewNote}` : ''}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            'rounded-full border px-3 py-1 text-xs font-bold',
+                            status.className,
+                          )}
+                        >
+                          {status.label}
+                        </span>
                       </div>
-                      <span
-                        className={cn(
-                          'rounded-full border px-3 py-1 text-xs font-bold',
-                          status.className,
-                        )}
-                      >
-                        {status.label}
-                      </span>
+
+                      <ul className="mt-2 grid gap-1">
+                        {request.items.map((item) => {
+                          const itemStatus = requestItemStatusStyles[item.status]
+
+                          return (
+                            <li
+                              key={item.itemId}
+                              className="flex items-center gap-2 text-xs text-white/70"
+                            >
+                              {!isPending && (
+                                <span
+                                  className={cn(
+                                    'whitespace-nowrap rounded-full border px-2 py-0.5 font-bold',
+                                    itemStatus.className,
+                                  )}
+                                >
+                                  {itemStatus.label}
+                                </span>
+                              )}
+                              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                              <span className="whitespace-nowrap font-bold text-gold">
+                                +{item.points} pts
+                              </span>
+                            </li>
+                          )
+                        })}
+                      </ul>
                     </div>
                   )
                 })

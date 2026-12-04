@@ -5,37 +5,15 @@ import {
   fetchPointRequests,
   reviewPointRequest,
   type PointRequest,
-  type PointRequestItemStatus,
-  type PointRequestStatus,
 } from '@/lib/pointRequestRepository'
+import {
+  requestItemStatusStyles,
+  requestStatusStyles,
+} from '@/components/features/requests/requestStatusStyles'
 import { cn, formatPoints } from '@/lib/utils'
 
 const buttonClass =
   'rounded-full border border-gold/60 px-4 py-2 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-60'
-
-const statusStyles: Record<PointRequestStatus, { label: string; className: string }> = {
-  pending: { label: 'Pendiente', className: 'border-gold/60 bg-gold/10 text-gold' },
-  approved: {
-    label: 'Aprobada',
-    className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
-  },
-  rejected: { label: 'Rechazada', className: 'border-red-400/60 bg-red-950/40 text-red-200' },
-}
-
-const itemStatusStyles: Record<
-  PointRequestItemStatus,
-  { label: string; className: string }
-> = {
-  pending: { label: 'Pendiente', className: 'border-gold/40 bg-gold/10 text-gold' },
-  approved: {
-    label: 'Aprobada',
-    className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
-  },
-  rejected: {
-    label: 'No aprobada',
-    className: 'border-red-400/60 bg-red-950/40 text-red-200',
-  },
-}
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleString('es-ES', {
@@ -169,7 +147,7 @@ type RequestCardProps = {
 }
 
 function RequestCard({ request, busy = false, onApprove, onReject }: RequestCardProps) {
-  const status = statusStyles[request.status]
+  const status = requestStatusStyles[request.status]
   const isPending = request.status === 'pending'
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>(() =>
     request.items.map((item) => item.itemId),
@@ -207,7 +185,7 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
 
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
         {request.items.map((item) => {
-          const itemStatus = itemStatusStyles[item.status]
+          const itemStatus = requestItemStatusStyles[item.status]
 
           return (
             <li
