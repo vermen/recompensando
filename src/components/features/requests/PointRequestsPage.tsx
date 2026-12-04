@@ -5,6 +5,7 @@ import {
   fetchPointRequests,
   reviewPointRequest,
   type PointRequest,
+  type PointRequestItemStatus,
   type PointRequestStatus,
 } from '@/lib/pointRequestRepository'
 import { cn, formatPoints } from '@/lib/utils'
@@ -19,6 +20,21 @@ const statusStyles: Record<PointRequestStatus, { label: string; className: strin
     className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
   },
   rejected: { label: 'Rechazada', className: 'border-red-400/60 bg-red-950/40 text-red-200' },
+}
+
+const itemStatusStyles: Record<
+  PointRequestItemStatus,
+  { label: string; className: string }
+> = {
+  pending: { label: 'Pendiente', className: 'border-gold/40 bg-gold/10 text-gold' },
+  approved: {
+    label: 'Aprobada',
+    className: 'border-emerald-500/50 bg-emerald-900/40 text-emerald-300',
+  },
+  rejected: {
+    label: 'No aprobada',
+    className: 'border-red-400/60 bg-red-950/40 text-red-200',
+  },
 }
 
 function formatDate(value: string): string {
@@ -59,11 +75,10 @@ export function PointRequestsPage() {
     void load()
   }, [load])
 
-  const handleReview = async (request: PointRequest, approve: boolean) => {
+  const handleReview = async (request: PointRequest, approvedItemIds: string[]) => {
     setBusyId(request.id)
     setError('')
     try {
-      const approvedItemIds = approve ? request.items.map((item) => item.itemId) : []
       await reviewPointRequest(request.id, approvedItemIds)
       await load()
     } catch (reason: unknown) {
@@ -83,8 +98,8 @@ export function PointRequestsPage() {
       <header className="mb-8">
         <h1 className="text-3xl font-extrabold text-white sm:text-4xl">Solicitudes</h1>
         <p className="mt-1 text-cream/70">
-          Valida las solicitudes de puntos enviadas por los miembros. Al aprobarlas, los
-          puntos quedan registrados.
+          Valida las solicitudes de puntos enviadas por los miembros. Desmarca las acciones
+          indebidas y aprueba solo las válidas.
         </p>
       </header>
 
@@ -119,8 +134,8 @@ export function PointRequestsPage() {
                     <RequestCard
                       request={request}
                       busy={busyId === request.id}
-                      onApprove={() => void handleReview(request, true)}
-                      onReject={() => void handleReview(request, false)}
+                      onApprove={(itemIds) => void handleReview(request, itemIds)}
+                      onReject={() => void handleReview(request, [])}
                     />
                   </li>
                 ))}
@@ -149,12 +164,30 @@ export function PointRequestsPage() {
 type RequestCardProps = {
   request: PointRequest
   busy?: boolean
-  onApprove?: () => void
+  onApprove?: (itemIds: string[]) => void
   onReject?: () => void
 }
 
 function RequestCard({ request, busy = false, onApprove, onReject }: RequestCardProps) {
   const status = statusStyles[request.status]
+  const isPending = request.status === 'pending'
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>(() =>
+    request.items.map((item) => item.itemId),
+  )
+
+  const selectedItems = request.items.filter((item) =>
+    selectedItemIds.includes(item.itemId),
+  )
+  const selectedPoints = selectedItems.reduce((sum, item) => sum + item.points, 0)
+  const approvedCount = request.items.filter((item) => item.status === 'approved').length
+
+  const toggleItem = (itemId: string) => {
+    setSelectedItemIds((current) =>
+      current.includes(itemId)
+        ? current.filter((id) => id !== itemId)
+        : [...current, itemId],
+    )
+  }
 
   return (
     <article className="rounded-2xl border border-line bg-panel-raised px-4 py-4">
@@ -173,29 +206,73 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
       </div>
 
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {request.items.map((item) => (
-          <li
-            key={item.actionId}
-            className="flex items-center gap-2 rounded-xl bg-ink/60 px-3 py-2 text-sm text-cream"
-          >
-            <ActionIcon name={item.icon} className="size-5 shrink-0 text-gold" />
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <span className="whitespace-nowrap font-bold text-gold">+{item.points} pts</span>
-          </li>
-        ))}
+        {request.items.map((item) => {
+          const itemStatus = itemStatusStyles[item.status]
+
+          return (
+            <li
+              key={item.itemId}
+              className="flex items-center gap-2 rounded-xl bg-ink/60 px-3 py-2 text-sm text-cream"
+            >
+              {isPending && (
+                <input
+                  type="checkbox"
+                  checked={selectedItemIds.includes(item.itemId)}
+                  onChange={() => toggleItem(item.itemId)}
+                  aria-label={`Aprobar ${item.label}`}
+                  className="size-4 shrink-0 accent-gold"
+                />
+              )}
+              <ActionIcon name={item.icon} className="size-5 shrink-0 text-gold" />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {!isPending && (
+                <span
+                  className={cn(
+                    'whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-bold',
+                    itemStatus.className,
+                  )}
+                >
+                  {itemStatus.label}
+                </span>
+              )}
+              <span className="whitespace-nowrap font-bold text-gold">+{item.points} pts</span>
+            </li>
+          )
+        })}
       </ul>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-        <p className="text-sm font-semibold text-white">
-          Total: <span className="text-gold">+{formatPoints(request.totalPoints)} pts</span>
-          {request.reviewedByName && (
-            <span className="ml-3 font-normal text-cream/60">
-              Revisó {request.reviewedByName}
-            </span>
+        <div>
+          <p className="text-sm font-semibold text-white">
+            {isPending ? (
+              <>
+                Solicitado:{' '}
+                <span className="text-gold">+{formatPoints(request.totalPoints)} pts</span>
+              </>
+            ) : (
+              <>
+                Aprobado:{' '}
+                <span className="text-gold">+{formatPoints(request.approvedPoints)} pts</span>
+                <span className="ml-2 font-normal text-cream/60">
+                  {approvedCount} de {request.items.length} acciones
+                </span>
+              </>
+            )}
+            {request.reviewedByName && (
+              <span className="ml-3 font-normal text-cream/60">
+                Revisó {request.reviewedByName}
+              </span>
+            )}
+          </p>
+          {isPending && (
+            <p className="mt-1 text-xs text-cream/60">
+              Se aprobarán {selectedItemIds.length} de {request.items.length} acciones ·{' '}
+              +{formatPoints(selectedPoints)} pts
+            </p>
           )}
-        </p>
+        </div>
 
-        {request.status === 'pending' && (
+        {isPending && (
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -208,12 +285,12 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
             </button>
             <button
               type="button"
-              disabled={busy}
-              onClick={onApprove}
+              disabled={busy || selectedItemIds.length === 0}
+              onClick={() => onApprove?.(selectedItemIds)}
               className="flex items-center gap-1 rounded-full border border-emerald-400/60 px-4 py-2 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/10 disabled:opacity-60"
             >
               <Check className="size-4" />
-              {busy ? 'Revisando…' : 'Aprobar'}
+              {busy ? 'Revisando…' : `Aprobar (${selectedItemIds.length})`}
             </button>
           </div>
         )}
