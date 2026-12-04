@@ -2,11 +2,15 @@ import { supabase } from '@/lib/supabase'
 
 export type PointRequestStatus = 'pending' | 'approved' | 'rejected'
 
+export type PointRequestItemStatus = 'pending' | 'approved' | 'rejected'
+
 export type PointRequestItem = {
+  itemId: string
   actionId: string
   label: string
   icon: string
   points: number
+  status: PointRequestItemStatus
 }
 
 export type PointRequest = {
@@ -23,6 +27,7 @@ export type PointRequest = {
   reviewNote: string | null
   createdAt: string
   totalPoints: number
+  approvedPoints: number
   items: PointRequestItem[]
 }
 
@@ -40,6 +45,7 @@ type PointRequestRow = {
   review_note: string | null
   created_at: string
   total_points: number
+  approved_points: number
   items: PointRequestItem[] | null
 }
 
@@ -58,6 +64,7 @@ function toPointRequest(row: PointRequestRow): PointRequest {
     reviewNote: row.review_note,
     createdAt: row.created_at,
     totalPoints: row.total_points,
+    approvedPoints: row.approved_points,
     items: row.items ?? [],
   }
 }
@@ -90,12 +97,12 @@ export async function requestPoints(actionIds: string[], note?: string): Promise
 
 export async function reviewPointRequest(
   requestId: string,
-  approve: boolean,
+  approvedItemIds: string[],
   reviewNote?: string,
 ): Promise<string | null> {
   const { data, error } = await supabase.rpc('review_point_request', {
     p_request_id: requestId,
-    p_approve: approve,
+    p_approved_item_ids: approvedItemIds,
     p_review_note: reviewNote ?? null,
   })
 

@@ -63,7 +63,8 @@ export function PointRequestsPage() {
     setBusyId(request.id)
     setError('')
     try {
-      await reviewPointRequest(request.id, approve)
+      const approvedItemIds = approve ? request.items.map((item) => item.itemId) : []
+      await reviewPointRequest(request.id, approvedItemIds)
       await load()
     } catch (reason: unknown) {
       setError(
