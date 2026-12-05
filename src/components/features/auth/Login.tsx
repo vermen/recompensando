@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { Eye, Heart, Lock, LogIn, Mail, Star } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { Eye, EyeOff, Heart, Lock, LogIn, Mail, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { supabase } from '@/lib/supabase'
+import { setRememberPreference, supabase } from '@/lib/supabase'
 
 type LoginState = { email: string; password: string }
 
@@ -51,6 +51,8 @@ function MountainLine() {
 export function Login() {
   const navigate = useNavigate()
   const [values, setValues] = useState<LoginState>({ email: '', password: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -58,6 +60,7 @@ export function Login() {
     event.preventDefault()
     setError(null)
     setSubmitting(true)
+    setRememberPreference(remember)
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: values.email.trim(),
@@ -173,7 +176,7 @@ export function Login() {
                 <Input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete="current-password"
                   placeholder="Contraseña"
@@ -183,17 +186,30 @@ export function Login() {
                   }
                   className="!h-auto !border-0 !bg-transparent !p-0 !text-lg !text-white focus-visible:!ring-0 focus-visible:!ring-offset-0"
                 />
-                <Eye className="size-6 shrink-0 text-[#D7E6F2]" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  className="shrink-0 rounded-full text-[#D7E6F2] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC540]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-6" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-6" aria-hidden="true" />
+                  )}
+                </button>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-5 flex items-center">
                 <label className="flex items-center gap-2 text-sm text-[#D7E6F2]">
-                  <input type="checkbox" className="size-5 accent-[#FFC540]" />
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-[#FFC540]"
+                    checked={remember}
+                    onChange={(event) => setRemember(event.target.checked)}
+                  />
                   Recordarme
                 </label>
-                <span className="text-sm font-bold text-[#FFC540]">
-                  ¿Olvidaste tu contraseña?
-                </span>
               </div>
 
               {error && (
@@ -211,13 +227,6 @@ export function Login() {
                 {submitting ? 'Iniciando sesión…' : 'Iniciar Sesión'}
               </Button>
             </form>
-
-            <p className="mt-6 text-center text-sm text-[#D7E6F2]">
-              ¿Te invitó la Recompensando?{' '}
-              <Link to="/activar-cuenta" className="font-bold text-[#FFC540] hover:underline">
-                Activá tu cuenta
-              </Link>
-            </p>
 
             <MountainLine />
           </div>

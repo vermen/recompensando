@@ -34,6 +34,7 @@ function formatRequestDate(value: string): string {
 type PointsReportProps = {
   member: Member | null
   hasOwnLink: boolean
+  ownParticipantId: string | null
   participants: Member[]
   requests: PointRequest[] | null
   open: boolean
@@ -51,6 +52,7 @@ type PointsReportProps = {
 export function PointsReport({
   member,
   hasOwnLink,
+  ownParticipantId,
   participants,
   requests,
   open,
@@ -67,6 +69,8 @@ export function PointsReport({
   const points = member?.points ?? 0
   const progress = reward ? Math.min(Math.round((points / reward.cost) * 100), 100) : 0
   const remaining = reward ? Math.max(reward.cost - points, 0) : 0
+  const isOwnProfile = member !== null && member.id === ownParticipantId
+  const reportTitle = member && !isOwnProfile ? `Puntos de ${member.name}` : 'Mis Puntos'
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -75,7 +79,7 @@ export function PointsReport({
           <Award className="size-12 shrink-0 text-gold" />
           <div>
             <DialogTitle className="text-3xl font-extrabold text-white sm:text-4xl">
-              Mis Puntos
+              {reportTitle}
             </DialogTitle>
             <DialogDescription className="sr-only">Resumen de puntos y recompensas</DialogDescription>
           </div>
@@ -221,12 +225,39 @@ export function PointsReport({
           </div>
         </section>
 
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
+            <Star className="size-10 fill-gold text-gold" />
+            <div>
+              <p className="text-sm text-white/70 sm:text-base">Total del mes</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">
+                +{formatPoints(monthlyTotal)} pts
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
+            <CalendarDays className="size-10 text-gold" />
+            <div>
+              <p className="text-sm text-white/70 sm:text-base">Total acumulado</p>
+              <p className="text-xl font-extrabold text-gold sm:text-2xl">
+                {formatPoints(points)} pts
+              </p>
+            </div>
+          </div>
+        </div>
+
         {requests !== null && (
-          <section className="mt-4">
-            <h3 className="flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
+          <section className="mt-5 border-t border-white/15 pt-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold/80">
+              Tu actividad
+            </p>
+            <h3 className="mt-1 flex items-center gap-2 text-xl font-semibold text-white sm:text-2xl">
               <ClipboardCheck className="size-6 text-gold" />
-              Mis solicitudes
+              Tus solicitudes
             </h3>
+            <p className="mt-1 text-xs text-white/60">
+              Solo tuyas; no cambian al consultar otro perfil.
+            </p>
             <div className="mt-2 divide-y divide-white/10 rounded-2xl border border-white/15 bg-black/25">
               {requests.length === 0 ? (
                 <p className="p-4 text-center text-sm text-white/60">
@@ -301,27 +332,6 @@ export function PointsReport({
             </div>
           </section>
         )}
-
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
-            <Star className="size-10 fill-gold text-gold" />
-            <div>
-              <p className="text-sm text-white/70 sm:text-base">Total del mes</p>
-              <p className="text-xl font-extrabold text-gold sm:text-2xl">
-                +{formatPoints(monthlyTotal)} pts
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-gold/40 bg-[#16283a] p-4">
-            <CalendarDays className="size-10 text-gold" />
-            <div>
-              <p className="text-sm text-white/70 sm:text-base">Total acumulado</p>
-              <p className="text-xl font-extrabold text-gold sm:text-2xl">
-                {formatPoints(points)} pts
-              </p>
-            </div>
-          </div>
-        </div>
       </DialogContent>
     </Dialog>
   )

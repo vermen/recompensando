@@ -374,6 +374,7 @@ export function Home() {
       <PointsReport
         member={reportMember}
         hasOwnLink={ownParticipantId !== null}
+        ownParticipantId={ownParticipantId}
         participants={selectableMembers}
         requests={role === 'member' ? myRequests : null}
         open={view.activePanel === 'report'}
