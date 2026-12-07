@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, X } from 'lucide-react'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
+import { Pagination } from '@/components/ui/pagination.tsx'
+import { usePagination } from '@/hooks/usePagination.ts'
 import {
   fetchPointRequests,
   reviewPointRequest,
@@ -12,8 +14,14 @@ import {
 } from '@/components/features/requests/requestStatusStyles'
 import { cn, formatPoints } from '@/lib/utils'
 
+const PENDING_PAGE_SIZE = 3
+const HISTORY_PAGE_SIZE = 5
+const ITEM_PREVIEW_LIMIT = 4
+
 const buttonClass =
   'rounded-full border border-gold/60 px-4 py-2 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-60'
+
+type RequestTab = 'pending' | 'history'
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleString('es-ES', {
@@ -25,11 +33,27 @@ function formatDate(value: string): string {
   })
 }
 
+function defaultSelection(request: PointRequest): string[] {
+  return request.items.map((item) => item.itemId)
+}
+
+function tabClass(active: boolean): string {
+  return cn(
+    'rounded-full border px-4 py-2 text-sm font-bold transition',
+    active
+      ? 'border-gold bg-gold text-ink'
+      : 'border-line text-cream/80 hover:border-gold/60 hover:text-gold',
+  )
+}
+
 export function PointRequestsPage() {
   const [requests, setRequests] = useState<PointRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<RequestTab>('pending')
+  // La selección vive aquí para sobrevivir al cambio de página.
+  const [selectedByRequest, setSelectedByRequest] = useState<Record<string, string[]>>({})
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -53,11 +77,21 @@ export function PointRequestsPage() {
     void load()
   }, [load])
 
+  const pending = requests.filter((request) => request.status === 'pending')
+  const resolved = requests.filter((request) => request.status !== 'pending')
+  const pendingPage = usePagination(pending, PENDING_PAGE_SIZE)
+  const historyPage = usePagination(resolved, HISTORY_PAGE_SIZE)
+
   const handleReview = async (request: PointRequest, approvedItemIds: string[]) => {
     setBusyId(request.id)
     setError('')
     try {
       await reviewPointRequest(request.id, approvedItemIds)
+      setSelectedByRequest((current) => {
+        const next = { ...current }
+        delete next[request.id]
+        return next
+      })
       await load()
     } catch (reason: unknown) {
       setError(
@@ -68,8 +102,27 @@ export function PointRequestsPage() {
     }
   }
 
-  const pending = requests.filter((request) => request.status === 'pending')
-  const resolved = requests.filter((request) => request.status !== 'pending')
+  const toggleItem = (request: PointRequest, itemId: string) => {
+    const fallback = defaultSelection(request)
+    setSelectedByRequest((current) => {
+      const selected = current[request.id] ?? fallback
+      const next = selected.includes(itemId)
+        ? selected.filter((id) => id !== itemId)
+        : [...selected, itemId]
+      return { ...current, [request.id]: next }
+    })
+  }
+
+  const tabs: Array<{ id: RequestTab; label: string; count: number }> = [
+    { id: 'pending', label: 'Pendientes', count: pending.length },
+    { id: 'history', label: 'Historial', count: resolved.length },
+  ]
+
+  const isPendingTab = activeTab === 'pending'
+  const pagination = isPendingTab ? pendingPage : historyPage
+  const visibleRequests = pagination.pageItems
+  const pageSize = isPendingTab ? PENDING_PAGE_SIZE : HISTORY_PAGE_SIZE
+  const totalItems = isPendingTab ? pending.length : resolved.length
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 lg:px-8">
@@ -96,44 +149,68 @@ export function PointRequestsPage() {
       {loading ? (
         <p className="text-cream/70">Cargando solicitudes…</p>
       ) : (
-        <div className="space-y-10">
-          <section>
-            <h2 className="mb-4 text-xl font-bold text-white">
-              Pendientes <span className="text-gold">({pending.length})</span>
-            </h2>
-            {pending.length === 0 ? (
-              <p className="rounded-2xl border border-line bg-panel-raised px-4 py-5 text-cream/70">
-                No hay solicitudes pendientes de revisión.
-              </p>
-            ) : (
+        <>
+          <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Vistas de solicitudes">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={tabClass(activeTab === tab.id)}
+              >
+                {tab.label} <span className="opacity-80">({tab.count})</span>
+              </button>
+            ))}
+          </div>
+
+          {visibleRequests.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-panel-raised px-4 py-5 text-cream/70">
+              {isPendingTab
+                ? 'No hay solicitudes pendientes de revisión.'
+                : 'Todavía no hay solicitudes revisadas.'}
+            </p>
+          ) : (
+            <>
               <ul className="grid gap-3">
-                {pending.map((request) => (
+                {visibleRequests.map((request) => (
                   <li key={request.id}>
                     <RequestCard
                       request={request}
                       busy={busyId === request.id}
-                      onApprove={(itemIds) => void handleReview(request, itemIds)}
-                      onReject={() => void handleReview(request, [])}
+                      selectedItemIds={
+                        isPendingTab
+                          ? (selectedByRequest[request.id] ?? defaultSelection(request))
+                          : undefined
+                      }
+                      onToggleItem={
+                        isPendingTab ? (itemId) => toggleItem(request, itemId) : undefined
+                      }
+                      onApprove={
+                        isPendingTab
+                          ? (itemIds) => void handleReview(request, itemIds)
+                          : undefined
+                      }
+                      onReject={isPendingTab ? () => void handleReview(request, []) : undefined}
                     />
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
 
-          {resolved.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-xl font-bold text-white">Historial</h2>
-              <ul className="grid gap-3">
-                {resolved.map((request) => (
-                  <li key={request.id}>
-                    <RequestCard request={request} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <Pagination
+                page={pagination.page}
+                pageSize={pageSize}
+                totalItems={totalItems}
+                onPageChange={pagination.setPage}
+                label={
+                  isPendingTab
+                    ? 'Paginación de solicitudes pendientes'
+                    : 'Paginación del historial de solicitudes'
+                }
+              />
+            </>
           )}
-        </div>
+        </>
       )}
     </main>
   )
@@ -142,30 +219,32 @@ export function PointRequestsPage() {
 type RequestCardProps = {
   request: PointRequest
   busy?: boolean
+  selectedItemIds?: string[]
+  onToggleItem?: (itemId: string) => void
   onApprove?: (itemIds: string[]) => void
   onReject?: () => void
 }
 
-function RequestCard({ request, busy = false, onApprove, onReject }: RequestCardProps) {
+function RequestCard({
+  request,
+  busy = false,
+  selectedItemIds = [],
+  onToggleItem,
+  onApprove,
+  onReject,
+}: RequestCardProps) {
   const status = requestStatusStyles[request.status]
   const isPending = request.status === 'pending'
-  const [selectedItemIds, setSelectedItemIds] = useState<string[]>(() =>
-    request.items.map((item) => item.itemId),
-  )
+  const [expanded, setExpanded] = useState(false)
+
+  const visibleItems = expanded ? request.items : request.items.slice(0, ITEM_PREVIEW_LIMIT)
+  const hiddenCount = request.items.length - visibleItems.length
 
   const selectedItems = request.items.filter((item) =>
     selectedItemIds.includes(item.itemId),
   )
   const selectedPoints = selectedItems.reduce((sum, item) => sum + item.points, 0)
   const approvedCount = request.items.filter((item) => item.status === 'approved').length
-
-  const toggleItem = (itemId: string) => {
-    setSelectedItemIds((current) =>
-      current.includes(itemId)
-        ? current.filter((id) => id !== itemId)
-        : [...current, itemId],
-    )
-  }
 
   return (
     <article className="rounded-2xl border border-line bg-panel-raised px-4 py-4">
@@ -184,7 +263,7 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
       </div>
 
       <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {request.items.map((item) => {
+        {visibleItems.map((item) => {
           const itemStatus = requestItemStatusStyles[item.status]
 
           return (
@@ -196,7 +275,7 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
                 <input
                   type="checkbox"
                   checked={selectedItemIds.includes(item.itemId)}
-                  onChange={() => toggleItem(item.itemId)}
+                  onChange={() => onToggleItem?.(item.itemId)}
                   aria-label={`Aprobar ${item.label}`}
                   className="size-4 shrink-0 accent-gold"
                 />
@@ -218,6 +297,24 @@ function RequestCard({ request, busy = false, onApprove, onReject }: RequestCard
           )
         })}
       </ul>
+
+      {request.items.length > ITEM_PREVIEW_LIMIT && (
+        <button
+          type="button"
+          onClick={() => setExpanded((current) => !current)}
+          className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-gold transition hover:underline"
+        >
+          {expanded ? (
+            <>
+              <ChevronUp className="size-4" /> Ver menos
+            </>
+          ) : (
+            <>
+              <ChevronDown className="size-4" /> Ver {hiddenCount} acciones más
+            </>
+          )}
+        </button>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <div>
