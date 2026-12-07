@@ -20,7 +20,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-ink text-cream lg:pl-72">
       <Sidebar role={role} open={drawerOpen} onClose={closeDrawer} />
 
-      <div className="flex items-center gap-3 border-b border-line bg-ink px-4 py-3 lg:hidden">
+      <div className="relative z-30 flex items-center gap-3 border-b border-line bg-ink px-4 py-3 lg:hidden">
         <Button
           variant="ghost"
           size="icon"
