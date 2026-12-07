@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, ChevronDown, ChevronUp, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Search, X } from 'lucide-react'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Pagination } from '@/components/ui/pagination.tsx'
 import { usePagination } from '@/hooks/usePagination.ts'
@@ -22,6 +22,22 @@ const buttonClass =
   'rounded-full border border-gold/60 px-4 py-2 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-60'
 
 type RequestTab = 'pending' | 'history'
+
+type HistoryStatusFilter = 'all' | 'approved' | 'rejected'
+
+const historyStatusFilters: Array<{ value: HistoryStatusFilter; label: string }> = [
+  { value: 'all', label: 'Todas' },
+  { value: 'approved', label: 'Aprobadas' },
+  { value: 'rejected', label: 'Rechazadas' },
+]
+
+// Búsqueda insensible a mayúsculas y tildes.
+function normalize(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleString('es-ES', {
@@ -52,6 +68,8 @@ export function PointRequestsPage() {
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<RequestTab>('pending')
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>('all')
   // La selección vive aquí para sobrevivir al cambio de página.
   const [selectedByRequest, setSelectedByRequest] = useState<Record<string, string[]>>({})
 
@@ -79,8 +97,34 @@ export function PointRequestsPage() {
 
   const pending = requests.filter((request) => request.status === 'pending')
   const resolved = requests.filter((request) => request.status !== 'pending')
+
+  const normalizedQuery = normalize(query.trim())
+  const filteredHistory = resolved.filter((request) => {
+    if (statusFilter !== 'all' && request.status !== statusFilter) return false
+    if (!normalizedQuery) return true
+    return [request.participantName, request.requestedByName, request.reviewedByName].some(
+      (name) => name !== null && normalize(name).includes(normalizedQuery),
+    )
+  })
+
   const pendingPage = usePagination(pending, PENDING_PAGE_SIZE)
-  const historyPage = usePagination(resolved, HISTORY_PAGE_SIZE)
+  const historyPage = usePagination(filteredHistory, HISTORY_PAGE_SIZE)
+
+  const changeQuery = (value: string) => {
+    setQuery(value)
+    historyPage.setPage(1)
+  }
+
+  const changeStatusFilter = (value: HistoryStatusFilter) => {
+    setStatusFilter(value)
+    historyPage.setPage(1)
+  }
+
+  const clearHistoryFilters = () => {
+    setQuery('')
+    setStatusFilter('all')
+    historyPage.setPage(1)
+  }
 
   const handleReview = async (request: PointRequest, approvedItemIds: string[]) => {
     setBusyId(request.id)
@@ -122,7 +166,7 @@ export function PointRequestsPage() {
   const pagination = isPendingTab ? pendingPage : historyPage
   const visibleRequests = pagination.pageItems
   const pageSize = isPendingTab ? PENDING_PAGE_SIZE : HISTORY_PAGE_SIZE
-  const totalItems = isPendingTab ? pending.length : resolved.length
+  const totalItems = isPendingTab ? pending.length : filteredHistory.length
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 lg:px-8">
@@ -164,12 +208,55 @@ export function PointRequestsPage() {
             ))}
           </div>
 
-          {visibleRequests.length === 0 ? (
-            <p className="rounded-2xl border border-line bg-panel-raised px-4 py-5 text-cream/70">
-              {isPendingTab
-                ? 'No hay solicitudes pendientes de revisión.'
-                : 'Todavía no hay solicitudes revisadas.'}
-            </p>
+          {!isPendingTab && resolved.length > 0 && (
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <label className="relative sm:max-w-sm sm:flex-1">
+                <span className="sr-only">Buscar solicitudes por persona</span>
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-cream/50" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => changeQuery(event.target.value)}
+                  placeholder="Buscar por participante, solicitante o revisor"
+                  className="w-full rounded-full border border-line bg-ink/60 py-2 pl-9 pr-3 text-sm text-cream placeholder:text-cream/40 focus:border-gold/60 focus:outline-none"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+                {historyStatusFilters.map((filter) => (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    aria-pressed={statusFilter === filter.value}
+                    onClick={() => changeStatusFilter(filter.value)}
+                    className={tabClass(statusFilter === filter.value)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {totalItems === 0 ? (
+            <div className="rounded-2xl border border-line bg-panel-raised px-4 py-5">
+              <p className="text-cream/70">
+                {isPendingTab
+                  ? 'No hay solicitudes pendientes de revisión.'
+                  : resolved.length === 0
+                    ? 'Todavía no hay solicitudes revisadas.'
+                    : 'No hay solicitudes que coincidan con los filtros.'}
+              </p>
+              {!isPendingTab && resolved.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearHistoryFilters}
+                  className={cn('mt-3', buttonClass)}
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
           ) : (
             <>
               <ul className="grid gap-3">
