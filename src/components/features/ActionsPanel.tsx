@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Check, CirclePlus, Star } from 'lucide-react'
 import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import { cn, formatPoints } from '@/lib/utils'
@@ -49,11 +49,18 @@ export function ActionsPanel({
   const total = selectedActions.reduce((sum, action) => sum + action.points, 0)
   const requestMode = canRequest && !canAssign
   const { page, pageItems, setPage } = usePagination(actions, PAGE_SIZE)
+  const gridRef = useRef<HTMLDivElement>(null)
 
   // Cada apertura empieza en la primera página, aunque el catálogo sea el mismo.
   useEffect(() => {
     if (open) setPage(1)
   }, [open, member?.id, setPage])
+
+  // Al cambiar de página se vuelve al inicio de la grilla para ver las acciones nuevas.
+  const changePage = (nextPage: number) => {
+    setPage(nextPage)
+    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -97,15 +104,10 @@ export function ActionsPanel({
           <span>{requestMode ? '¿Qué buena acción realizaste?' : '¿Qué buena acción realizó?'}</span>
         </div>
 
-        <Pagination
-          page={page}
-          pageSize={PAGE_SIZE}
-          totalItems={actions.length}
-          onPageChange={setPage}
-          label="Páginas de buenas acciones"
-        />
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {pageItems.map((action) => {
             const selected = selectedActionIds.includes(action.id)
             return (
@@ -146,6 +148,14 @@ export function ActionsPanel({
             </span>
           )}
         </p>
+
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          totalItems={actions.length}
+          onPageChange={changePage}
+          label="Páginas de buenas acciones"
+        />
 
         {error && (
           <p role="alert" className="mt-4 rounded-2xl border border-red-400/60 bg-red-950/40 px-5 py-3 text-center text-sm font-semibold text-red-200">
