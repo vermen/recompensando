@@ -189,7 +189,7 @@ export function Home() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-ink text-cream">
-      <div className="absolute inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top" />
+      <div className="pointer-events-none fixed inset-0 bg-[url('/images/familia-backdrop.png')] bg-cover bg-top bg-no-repeat" />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/50 to-ink" />
 
       {loading && (
