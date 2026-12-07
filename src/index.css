@@ -55,6 +55,17 @@ body {
   flex-direction: column;
 }
 
+/* Fondo fijo del home: lvh evita el reescalado cuando la barra del navegador se oculta. */
+.home-backdrop {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  background: url('/images/familia-backdrop.png') top / cover no-repeat;
+  pointer-events: none;
+}
+
 h1,
 h2,
 p {
