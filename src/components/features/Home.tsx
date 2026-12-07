@@ -99,13 +99,15 @@ export function Home() {
   const activeMembers = remoteParticipants.length > 0 ? view.participants : []
   const remoteIds = new Set(remoteParticipants.map((participant) => participant.id))
   const selectableMembers = activeMembers.filter((member) => remoteIds.has(member.id))
-  const visibleMembers = viewingInactive
-    ? allParticipants
-        .filter((participant) => !participant.active)
-        .map((participant) =>
-          toMember(participant, pointsByParticipant.get(participant.id)?.totalPoints ?? 0),
-        )
-    : activeMembers
+  const visibleMembers = (
+    viewingInactive
+      ? allParticipants
+          .filter((participant) => !participant.active)
+          .map((participant) =>
+            toMember(participant, pointsByParticipant.get(participant.id)?.totalPoints ?? 0),
+          )
+      : activeMembers
+  ).toSorted((a, b) => b.points - a.points)
 
   const loadAll = useCallback(async () => {
     setLoading(true)
