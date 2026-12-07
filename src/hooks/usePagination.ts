@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
@@ -12,10 +12,10 @@ export function usePagination<T>(items: readonly T[], pageSize: number) {
   const page = clamp(requestedPage, 1, totalPages)
   const start = (page - 1) * pageSize
 
-  return {
-    page,
-    totalPages,
-    pageItems: items.slice(start, start + pageSize),
-    setPage: (nextPage: number) => setRequestedPage(clamp(nextPage, 1, totalPages)),
-  }
+  const setPage = useCallback(
+    (nextPage: number) => setRequestedPage(clamp(nextPage, 1, totalPages)),
+    [totalPages],
+  )
+
+  return { page, totalPages, pageItems: items.slice(start, start + pageSize), setPage }
 }

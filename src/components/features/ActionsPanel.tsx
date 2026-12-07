@@ -1,9 +1,12 @@
+import { useEffect } from 'react'
 import { Check, CirclePlus, Star } from 'lucide-react'
 import { ParticipantAvatar } from '@/components/features/participants/ParticipantAvatar'
 import { cn, formatPoints } from '@/lib/utils'
 import type { GoodAction, Member } from '@/types/family'
 import { ActionIcon } from '@/components/ui/action-icon.tsx'
 import { Button } from '@/components/ui/button'
+import { Pagination } from '@/components/ui/pagination.tsx'
+import { usePagination } from '@/hooks/usePagination.ts'
 import {
   Dialog,
   DialogContent,
@@ -26,6 +29,8 @@ type ActionsPanelProps = {
   onClose: () => void
 }
 
+const PAGE_SIZE = 5
+
 export function ActionsPanel({
   member,
   actions,
@@ -43,6 +48,12 @@ export function ActionsPanel({
   const selectedActions = actions.filter((action) => selectedActionIds.includes(action.id))
   const total = selectedActions.reduce((sum, action) => sum + action.points, 0)
   const requestMode = canRequest && !canAssign
+  const { page, pageItems, setPage } = usePagination(actions, PAGE_SIZE)
+
+  // Cada apertura empieza en la primera página, aunque el catálogo sea el mismo.
+  useEffect(() => {
+    if (open) setPage(1)
+  }, [open, member?.id, setPage])
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -86,8 +97,16 @@ export function ActionsPanel({
           <span>{requestMode ? '¿Qué buena acción realizaste?' : '¿Qué buena acción realizó?'}</span>
         </div>
 
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          totalItems={actions.length}
+          onPageChange={setPage}
+          label="Páginas de buenas acciones"
+        />
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {actions.map((action) => {
+          {pageItems.map((action) => {
             const selected = selectedActionIds.includes(action.id)
             return (
               <button
@@ -121,6 +140,11 @@ export function ActionsPanel({
 
         <p className="mt-4 rounded-2xl border-2 border-gold/60 bg-[#17304a] px-5 py-3 text-center text-lg font-bold text-white sm:text-xl">
           {requestMode ? 'Total a solicitar' : 'Total a asignar'}: +{formatPoints(total)} pts
+          {selectedActions.length > 0 && (
+            <span className="ml-2 text-sm font-semibold text-white/60">
+              ({selectedActions.length} {selectedActions.length === 1 ? 'acción' : 'acciones'})
+            </span>
+          )}
         </p>
 
         {error && (
