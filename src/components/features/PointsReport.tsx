@@ -14,6 +14,7 @@ import type { PointRequest } from '@/lib/pointRequestRepository'
 import {
   requestItemStatusStyles,
   requestStatusStyles,
+  resolveRequestResult,
 } from '@/components/features/requests/requestStatusStyles'
 import { cn, formatPoints } from '@/lib/utils'
 import type { Member, PointsEntry, Reward } from '@/types/family'
@@ -265,7 +266,7 @@ export function PointsReport({
                 </p>
               ) : (
                 requests.map((request) => {
-                  const status = requestStatusStyles[request.status]
+                  const status = requestStatusStyles[resolveRequestResult(request)]
                   const isPending = request.status === 'pending'
                   const approvedCount = request.items.filter(
                     (item) => item.status === 'approved',

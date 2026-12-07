@@ -11,6 +11,7 @@ import {
 import {
   requestItemStatusStyles,
   requestStatusStyles,
+  resolveRequestResult,
 } from '@/components/features/requests/requestStatusStyles'
 import { cn, formatPoints } from '@/lib/utils'
 
@@ -23,11 +24,12 @@ const buttonClass =
 
 type RequestTab = 'pending' | 'history'
 
-type HistoryStatusFilter = 'all' | 'approved' | 'rejected'
+type HistoryStatusFilter = 'all' | 'approved' | 'partial' | 'rejected'
 
 const historyStatusFilters: Array<{ value: HistoryStatusFilter; label: string }> = [
   { value: 'all', label: 'Todas' },
   { value: 'approved', label: 'Aprobadas' },
+  { value: 'partial', label: 'Parciales' },
   { value: 'rejected', label: 'Rechazadas' },
 ]
 
@@ -100,12 +102,23 @@ export function PointRequestsPage() {
 
   const normalizedQuery = normalize(query.trim())
   const filteredHistory = resolved.filter((request) => {
-    if (statusFilter !== 'all' && request.status !== statusFilter) return false
+    if (statusFilter !== 'all' && resolveRequestResult(request) !== statusFilter) return false
     if (!normalizedQuery) return true
     return [request.participantName, request.requestedByName, request.reviewedByName].some(
       (name) => name !== null && normalize(name).includes(normalizedQuery),
     )
   })
+
+  const historyCounts: Record<HistoryStatusFilter, number> = {
+    all: resolved.length,
+    approved: 0,
+    partial: 0,
+    rejected: 0,
+  }
+  for (const request of resolved) {
+    const result = resolveRequestResult(request)
+    if (result !== 'pending') historyCounts[result] += 1
+  }
 
   const pendingPage = usePagination(pending, PENDING_PAGE_SIZE)
   const historyPage = usePagination(filteredHistory, HISTORY_PAGE_SIZE)
@@ -231,7 +244,8 @@ export function PointRequestsPage() {
                     onClick={() => changeStatusFilter(filter.value)}
                     className={tabClass(statusFilter === filter.value)}
                   >
-                    {filter.label}
+                    {filter.label}{' '}
+                    <span className="opacity-80">({historyCounts[filter.value]})</span>
                   </button>
                 ))}
               </div>
@@ -320,7 +334,7 @@ function RequestCard({
   onApprove,
   onReject,
 }: RequestCardProps) {
-  const status = requestStatusStyles[request.status]
+  const status = requestStatusStyles[resolveRequestResult(request)]
   const isPending = request.status === 'pending'
   const [expanded, setExpanded] = useState(false)
 
